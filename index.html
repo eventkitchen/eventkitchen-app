@@ -190,6 +190,38 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .kz td:first-child{display:flex;align-items:center;gap:10px}
 .kz th{font-size:13px;color:var(--mute);font-weight:400}
 .kz input{width:54px;height:32px;border:0;border-radius:8px;background:var(--soft);text-align:center;font-size:16px;font-weight:600}
+:root{--c-lev:light-dark(#E2512A,#F0506E);--c-man:light-dark(#FF9500,#B89300);--c-lin:light-dark(#007AFF,#3D8BFF);--p-bar:light-dark(#28A745,#30B552);--p-karte:light-dark(#0A6CFF,#409CFF);--p-gut:light-dark(#C2410C,#D9739B)}
+.mini input.qn{width:46px;height:32px;border:0;background:transparent;text-align:center;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);padding:0;border-radius:7px;-moz-appearance:textfield}
+.mini input.qn:focus{outline:none;background:var(--card);box-shadow:0 0 0 2px var(--sky)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.kpi{background:var(--card);border-radius:12px;padding:11px 13px;min-width:0}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi b{display:block;font-size:22px;font-weight:700;letter-spacing:-.3px;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi small{display:block;font-size:12px;color:var(--mute);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart{position:relative;background:var(--card);border-radius:12px;padding:10px 8px 6px;margin:6px 0 8px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.chart svg{display:block;width:100%;height:auto}
+.chart .ax{font-size:10px;fill:var(--mute);font-variant-numeric:tabular-nums}
+.chart .lb{font-size:10.5px;font-weight:600;fill:var(--ink)}
+.chart .gl{stroke:var(--sep);stroke-width:.5;stroke-dasharray:2 3}
+.chart .bl{stroke:var(--sep);stroke-width:1}
+.chart .avg{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+.chart .xh{stroke:var(--mute);stroke-width:1;opacity:0;pointer-events:none}
+.tip{position:absolute;z-index:6;pointer-events:none;background:var(--card);border:.5px solid var(--sep);box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;font-size:12.5px;min-width:150px}
+.tip>b{display:block;font-size:13px;margin-bottom:4px;white-space:nowrap}
+.tip .tr{display:flex;align-items:center;gap:6px;line-height:1.6;white-space:nowrap}
+.tip .tr i{width:8px;height:8px;border-radius:2px;flex:none}
+.tip .tr span{flex:1;color:var(--mute)}
+.tip .tr b{font-variant-numeric:tabular-nums;font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:0 4px 2px}
+.leg i,.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.stbl{font-size:13.5px!important}
+.stbl th,.stbl td{padding:9px 4px!important;font-variant-numeric:tabular-nums}
+.stbl small{display:block;font-size:11px;color:var(--mute)}
+.leg i.dash{width:14px;height:0;border-radius:0;border-top:1.5px dashed var(--mute);vertical-align:3px}
+.stbl.bed td:first-child{display:table-cell!important}
+.an{display:block;line-height:1.25}.an small{display:block;font-size:11px;color:var(--mute)}
+.pbar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%}
 .alert{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
 .alert b{font-size:16px;font-weight:600;display:block;line-height:1.3}
 .alert span{font-size:13px;color:var(--mute);display:block;margin-top:2px}
@@ -333,7 +365,7 @@ count:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="curre
 cart:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>',
 moon:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
 grid:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
-chart:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+stat:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l5-6 4 3 8-8"/><path d="M3 21h18"/></svg>',chart:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
 back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
 out:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>',
 check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -762,7 +794,7 @@ function vWaste(){
 function lineHTML(x,i,canTick,showPrice,edit){
  const a=A[x.a],tot=x.n*x.s;
  const pr=showPrice&&x.p!=null?` · ${eur2(x.n*x.p)}`:'';
- if(edit)return `<div class="li ${x.n?'':'gone'}">${icon(x.a,30)}<div class="lt"><b>${esc(a.n)}</b><span>${esc(x.l)}${x.n?' · zusammen '+esc(a.pk?fmtg(tot):qty(tot,a))+pr:' · wird entfernt'}</span></div><div class="mini"><button data-act="lq" data-v="${i}" data-d="-1" aria-label="weniger">−</button><b>${x.n}</b><button data-act="lq" data-v="${i}" data-d="1" aria-label="mehr">+</button></div></div>`;
+ if(edit)return `<div class="li ${x.n?'':'gone'}">${icon(x.a,30)}<div class="lt"><b>${esc(a.n)}</b><span>${esc(x.l)}${x.n?' · zusammen '+esc(a.pk?fmtg(tot):qty(tot,a))+pr:' · wird entfernt'}</span></div><div class="mini"><button data-act="lq" data-v="${i}" data-d="-1" aria-label="weniger">−</button><input class="qn" inputmode="numeric" pattern="[0-9]*" data-lqn="${i}" value="${x.n}" aria-label="Menge"><button data-act="lq" data-v="${i}" data-d="1" aria-label="mehr">+</button></div></div>`;
  return `<div class="li ${x.done?'done':''}">${canTick?`<button class="ck" data-act="tick" data-v="${i}" aria-label="abhaken">${ui.check}</button>`:''}${icon(x.a,30)}<div class="lt"><b>${x.n} × ${esc(x.l)}</b><span>${esc(a.n)} · zusammen ${esc(a.pk?fmtg(tot):qty(tot,a))}${pr}</span></div></div>`;
 }
 const rawOfLines=ls=>{const r={};ls.forEach(x=>{if(x.n>0)r[x.a]=(r[x.a]||0)+x.n*x.s});return r};
@@ -770,7 +802,7 @@ const curList=()=>DB.lists[S.role==='stand'?S.st:S.detail];
 function listBox(l,tick){
  const E=S.ledit,n=l.lines.filter(x=>x.done).length;
  const pick=E&&S.ladd?`<div class="grp"><span>Artikel hinzufügen</span><span>${STORES[l.store]}</span></div><div class="artgrid">${ART.filter(a=>a.buy&&!a.noOrder).map(a=>{const o=(a.buy[l.store]||a.buy.metro)[0];return `<button class="ab" data-act="lpick" data-v="${a.id}">${icon(a.id,36)}${esc(a.n)}<span class="meta" style="font-size:11.5px">${esc(o.l)}</span></button>`}).join('')}</div>`:'';
- return `<div class="ltools"><span class="meta">${E?'Menge mit + und − ändern':tick?n+' von '+l.lines.length+' im Wagen':l.lines.length+' Artikel'}</span><button class="tx" data-act="ledit">${E?'Fertig':'Bearbeiten'}</button></div>
+ return `<div class="ltools"><span class="meta">${E?'Menge mit + / − oder Zahl antippen':tick?n+' von '+l.lines.length+' im Wagen':l.lines.length+' Artikel'}</span><button class="tx" data-act="ledit">${E?'Fertig':'Bearbeiten'}</button></div>
  <div class="box">${l.lines.map((x,i)=>lineHTML(x,i,tick&&!E,true,E)).join('')}${E?`<button class="addrow" data-act="ladd"><span class="plusc">+</span>Artikel hinzufügen</button>`:''}</div>${pick}`;
 }
 function vShop(){
@@ -852,7 +884,7 @@ function vApprove(){
   ${l.status==='freigegeben'?listBox(l,false)+`<p class="meta" style="margin:0 4px 14px">Ungefähr ${eur(lineCost(l.lines))} netto. Änderungen sieht der Stand sofort.</p>`:`<div class="box">${l.lines.map((y,i)=>lineHTML(y,i,false,true)).join('')}</div>`}
   <button class="btn ghost" data-act="renew">Neue Liste aus Bestand ${when(c.ts)}</button></div></main>`;
  }
- const e=edFor(st),cost=lineCost(e.lines),sv=lineSave(e.lines),rsp=rawStock(c.items,st).pn,extra=e.lines.reduce((s2,y)=>{if(y.n>y.orig&&y.p!=null){const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);return s2+y.n*y.p-y.orig*tierP(o,y.orig)}return s2},0);
+ const e=edFor(st),cost=lineCost(e.lines),sv=lineSave(e.lines),rsp=rawStock(c.items,st).pn,extra=e.lines.reduce((s2,y)=>{if(!y.man&&y.n>y.orig&&y.p!=null){const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);return s2+y.n*y.p-y.orig*tierP(o,y.orig)}return s2},0);
  return top(s.n,'Freigabe',back)+`<main><div class="wrap">
  <div class="hero"><h2>Einkaufsliste</h2><p>Aus Bestand ${when(c.ts)}${c.note?' · „'+esc(c.note)+'“':''}</p></div>
  ${ph?`<div class="card" style="display:flex;gap:12px;align-items:center">${ph.url?`<img class="thumb" src="${ph.url}" alt="Holz">`:icon('holz',36)}<div><b class="f" style="font-size:18px">Holz: ${esc(ph.level||'siehe Foto')}</b><div class="meta">${when(ph.ts)}</div></div></div>`:''}
@@ -862,8 +894,8 @@ function vApprove(){
  <button class="toggle ${e.last?'on':''}" data-act="last"><i></i><span><b>Letzter Einkauf vor Event-Ende</b><span>${e.last?'Nur was gebraucht wird, keine Staffel-Aufrundung':'Metro-Staffelpreise werden mitgenommen'}</span></span></button>
  <p class="meta">≈ ${fmt(e.rev/8,0)} Dinnele + 15 % Puffer, ganze Packungen. Mehl da: ${esc(c.items.mehl===undefined?'–':qty(c.items.mehl,A.mehl))} (bestellen Mathis &amp; Flo).</p>
  <div class="box"><table class="tbl">${e.lines.length?e.lines.map((y,i)=>{const a=A[y.a],have=c.items[y.a],pn=rsp[y.a];const daT=(a.pool?'Semola '+(typeof c.items.semola==='number'?fmt(c.items.semola)+' kg':'–')+' + Grieß '+(typeof c.items.griess==='number'?fmt(c.items.griess)+' kg':'–'):(have===undefined?'–':qty(have,a)))+(pn?' + '+pn.join(', '):'');
-  const staffel=y.n>y.orig&&y.p!=null?`<span class="tag s" style="margin-top:5px">Für Staffelpreis aufgerundet: ${y.orig} → ${y.n} · je ${eur2(y.p)} statt ${eur2(y.base)}</span>`:(y.p!=null&&y.base!=null&&y.p<y.base?`<span class="tag s" style="margin-top:5px">Staffelpreis ${eur2(y.p)}</span>`:'');
-  return `<tr><td style="width:46px">${icon(y.a,30)}</td><td class="n"><b>${esc(a.n)}</b><span>${esc(y.l)}${y.p!=null?' · à '+eur2(y.p):''}</span><span>da: ${esc(daT)}</span>${staffel}</td><td><div class="mini"><button data-act="ln" data-v="${i}" data-d="-1" aria-label="weniger">−</button><b>${y.n}</b><button data-act="ln" data-v="${i}" data-d="1" aria-label="mehr">+</button></div></td></tr>`}).join(''):'<tr><td class="meta">Alles reicht – nichts zu kaufen.</td></tr>'}</table></div>
+  const staffel=!y.man&&y.n>y.orig&&y.p!=null?`<span class="tag s" style="margin-top:5px">Für Staffelpreis aufgerundet: ${y.orig} → ${y.n} · je ${eur2(y.p)} statt ${eur2(y.base)}</span>`:(y.p!=null&&y.base!=null&&y.p<y.base?`<span class="tag s" style="margin-top:5px">Staffelpreis ${eur2(y.p)}</span>`:'');
+  return `<tr><td style="width:46px">${icon(y.a,30)}</td><td class="n"><b>${esc(a.n)}</b><span>${esc(y.l)}${y.p!=null?' · à '+eur2(y.p):''}</span><span>da: ${esc(daT)}</span>${staffel}</td><td><div class="mini"><button data-act="ln" data-v="${i}" data-d="-1" aria-label="weniger">−</button><input class="qn" inputmode="numeric" pattern="[0-9]*" data-lnn="${i}" value="${y.n}" aria-label="Menge"><button data-act="ln" data-v="${i}" data-d="1" aria-label="mehr">+</button></div></td></tr>`}).join(''):'<tr><td class="meta">Alles reicht – nichts zu kaufen.</td></tr>'}</table></div>
  <div class="total"><span style="font-weight:800">${STORES[e.store]} ≈ netto</span><b>${eur(cost)}</b></div>
  <p class="meta">${extra>0?'Für Staffelpreise aufgerundet: heute '+eur(extra)+' mehr, die Ware bleibt auf Lager und ist pro Stück billiger (zusammen '+eur(sv)+' unter Einzelpreis). ':sv>0?'Staffelpreise sparen '+eur(sv)+'. ':''}Frischware wird nur aufgerundet, wenn es höchstens 50 % mehr ist. Preise ohne Gewähr, Stand 02.12.</p>
  ${e.skip.length?`<details class="box" style="padding:12px 14px"><summary style="font-weight:800;cursor:pointer">Nicht nötig (${e.skip.length})</summary>${e.skip.map(z=>`<div class="wl">${icon(z.a.id,28)}<span class="t">${esc(z.a.n)}<span>${esc(z.why)}</span></span>${z.a.buy?`<button class="chip" data-act="addline" data-v="${z.a.id}">+ dazu</button>`:''}</div>`).join('')}</details>`:''}
@@ -873,21 +905,180 @@ function vApprove(){
 function vKZ(){
  const ids=Object.keys(KZ).filter(id=>id!=='tomaten');
  const kzUnit=id=>id==='semgr'?'kg':A[id].pk?'g':A[id].u;
- return `<div class="wrap"><div class="hero"><h2>Kennzahlen</h2><p>Soll-Werte, gemessener Verbrauch und Eimer-Inhalte</p></div>
+ return `<div class="wrap"><div class="hero"><h2>Kennzahlen</h2><p>Bedarf pro Dinnele, Soll-Werte und Eimer-Inhalte</p></div>
+ ${vBedarf()}
  <div class="grp"><span>Soll pro Dinnele</span><span>Warnung ab +10 %</span></div>
  <div class="box kz"><table><tr><th>Artikel</th><th>Soll</th>${STANDS.map(s=>`<th>${s.n.slice(0,4)}.</th>`).join('')}</tr>
  ${WARN.map(([id,n])=>`<tr><td>${icon(id,30)} ${n}</td><td><input data-soll="${id}" inputmode="decimal" value="${fmt(DB.soll[id],1)}"> g</td>${STANDS.map(s=>{const u=usage(s.id);const it=u&&u.items.find(x=>x.id===id);return `<td style="color:${it&&it.over>.1?'var(--em)':'var(--pine)'}">${it?fmt(it.per,0)+' g':'–'}</td>`}).join('')}</tr>`).join('')}</table></div>
  <p class="meta">Ist = Zeitraum zwischen den letzten zwei Bestandszählungen, mit Einkäufen und Umsatz aus dem Abendabschluss. Soll-Werte sind ein Vorschlag, bitte selbst festlegen.</p>
- <div class="grp"><span>Verbrauch je Dinnele</span><span>für die Einkaufsliste</span></div>
- <div class="box kz"><table><tr><th>Artikel</th>${STANDS.map(s=>`<th>${s.n.slice(0,4)}.</th>`).join('')}</tr>
- ${ids.map(id=>{const b=kzUnit(id),big=b==='l'||b==='kg',u=big||b==='g'?'g':b==='Würfel'?'Würf.':b==='Stück'?'Stk':b;const m=big?1000:1;return `<tr><td>${esc(kzName(id))}</td>${STANDS.map(s=>`<td>${fmt(KZ[id][s.id]*m,big||b==='g'?1:3)} ${u}</td>`).join('')}</tr>`}).join('')}</table></div>
  <div class="grp"><span>Inhalt pro Eimer / Beutel</span><span>Rohware</span></div>
  <div class="box">${[['zw','Zwiebeln gehackt (Eimer)','kg'],['ka','Kartoffeln geschnitten (Eimer)','kg'],['ke','Käse gerieben (Eimer)','kg'],['ge','Gemüse (Frischebeutel)','kg']].map(([k,l,u])=>`<div class="wl"><span class="t">${l}</span><input data-prepc="${k}" inputmode="decimal" value="${String(prepc()[k]).replace('.',',')}" style="width:70px;height:42px;border:0;border-radius:12px;text-align:center;font:700 18px inherit;background:var(--bg)"><span class="meta">${u}</span></div>`).join('')}
- <div class="wl"><span class="t">Soße (10-l-Eimer)<span>8 l Schmand + 2 l Wasser + 6 EL Salz + 2 EL Pfeffer + 1 Hand Dill</span></span></div></div>
+ ${[['p_sosse','Soße (10-l-Eimer)'],['p_vsosse','Vegane Soße (5-l-Eimer)']].filter(([id])=>A[id].rec.length).map(([id,l])=>`<div class="wl"><span class="t">${l}<span>${A[id].rec.map(([n,v,u])=>fmt(typeof v==='function'?v():v,1)+' '+u+' '+n).join(' + ')}</span></span></div>`).join('')}</div>
  <div class="grp"><span>Produktfotos</span><span>antippen, Foto machen</span></div>
  <div class="artgrid">${ART.filter(a=>!a.prep).map(a=>`<label class="ab" style="cursor:pointer">${icon(a.id,44)}${esc(a.n)}<input type="file" accept="image/*" capture="environment" data-aimg="${a.id}" hidden></label>`).join('')}</div>
  <p class="meta">Fotos erscheinen überall in der App statt der Symbole.</p>
  <p class="meta">Rollmehl wird immer gebraucht, dazu Semola oder Grieß. Mannheim hat bisher beides zusammen gezählt, dort ist die Aufteilung geschätzt.</p></div>`;
+}
+
+/* ================= Chef: Statistik ================= */
+const SC={lev:'var(--c-lev)',man:'var(--c-man)',lin:'var(--c-lin)'};
+const SHORT={lev:'Lev.',man:'Mann.',lin:'Lind.'};
+const WDO=[1,2,3,4,5,6,0],WDS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const CH={};
+function niceMax(v){if(!(v>0))return 3;const raw=v/3,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,st=(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;return st*3}
+const keur=v=>v>=1000?fmt(v/1000,v%1000?1:0)+' T€':fmt(v,0)+' €';
+const dShort=k=>k.slice(8)+'.'+k.slice(5,7)+'.';
+function barPath(x,y,w,h,r){if(h<=.5)return'';r=Math.min(r,h,w/2);return`M${x.toFixed(1)} ${(y+h).toFixed(1)}V${(y+r).toFixed(1)}Q${x.toFixed(1)} ${y.toFixed(1)} ${(x+r).toFixed(1)} ${y.toFixed(1)}H${(x+w-r).toFixed(1)}Q${(x+w).toFixed(1)} ${y.toFixed(1)} ${(x+w).toFixed(1)} ${(y+r).toFixed(1)}V${(y+h).toFixed(1)}Z`}
+function gridY(W,H,P,max){let s='';for(let k=0;k<=3;k++){const y=H-P.b-(H-P.t-P.b)*k/3;s+=`<line class="${k?'gl':'bl'}" x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}"/><text class="ax" x="${P.l-5}" y="${y+3.5}" text-anchor="end">${keur(max*k/3)}</text>`}return s}
+const tipRow=(col,name,val)=>`<div class="tr"><i style="background:${col}"></i><span>${esc(name)}</span><b>${esc(val)}</b></div>`;
+
+function lineChart(id,keys,series,label){
+ const W=340,H=196,P={l:40,r:38,t:12,b:22},n=keys.length;if(n<2)return'';
+ const max=niceMax(Math.max(0,...series.flatMap(s=>s.v.filter(x=>x!=null))));
+ const step=(W-P.l-P.r)/(n-1),X=i=>P.l+i*step,Y=v=>H-P.b-(H-P.t-P.b)*v/max;
+ let g=gridY(W,H,P,max);
+ [...new Set([0,Math.round((n-1)/2),n-1])].forEach(i=>g+=`<text class="ax" x="${X(i)}" y="${H-6}" text-anchor="middle">${dShort(keys[i])}</text>`);
+ series.forEach(s=>{let d='',pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+  g+=`<path d="${d}" style="fill:none;stroke:${SC[s.st]};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+  s.v.forEach((v,i)=>{if(v!=null&&s.v[i-1]==null&&s.v[i+1]==null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3" style="fill:${SC[s.st]}"/>`})});
+ const ends=series.map(s=>{let i=s.v.length-1;while(i>=0&&s.v[i]==null)i--;return i<0?null:{st:s.st,i,y:Y(s.v[i])}}).filter(Boolean).sort((a,b)=>a.y-b.y);
+ for(let k=1;k<ends.length;k++)if(ends[k].y-ends[k-1].y<12)ends[k].y=ends[k-1].y+12;
+ ends.forEach(e=>g+=`<text class="lb" x="${X(e.i)+5}" y="${e.y+3.5}">${SHORT[e.st]}</text>`);
+ CH[id]={W,n,x0:P.l,step,tip:i=>{const r=series.filter(s=>s.v[i]!=null).map(s=>tipRow(SC[s.st],SN[s.st].n,eur(s.v[i]))).join('');return r?`<b>${dkLabel(keys[i])}</b>${r}`:''}};
+ return `<div class="chart" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}<line class="xh" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}"/></svg></div>`;
+}
+function barChart(id,labels,vals,color,tip,o={}){
+ const W=340,H=176,P={l:40,r:8,t:16,b:22},n=vals.length;if(!n)return'';
+ const max=niceMax(Math.max(0,...vals.map(v=>v||0)));
+ const step=(W-P.l-P.r)/n,bw=Math.max(3,Math.min(24,step*.64)),Y=v=>H-P.b-(H-P.t-P.b)*v/max;
+ let g=gridY(W,H,P,max);
+ vals.forEach((v,i)=>{if(!v)return;const x=P.l+i*step+(step-bw)/2,y=Y(v);g+=`<path d="${barPath(x,y,bw,H-P.b-y,4)}" style="fill:${color}"/>`});
+ const every=n<=8?1:Math.ceil(n/6);labels.forEach((l,i)=>{if(i%every===0)g+=`<text class="ax" x="${P.l+i*step+step/2}" y="${H-6}" text-anchor="middle">${esc(l)}</text>`});
+ if(o.avg>0){const y=Y(o.avg);g+=`<line class="avg" x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}"/>`}
+ if(o.best!=null&&vals[o.best]){const x=P.l+o.best*step+step/2;g+=`<text class="lb" x="${x}" y="${Y(vals[o.best])-5}" text-anchor="middle">${keur(vals[o.best])}</text>`}
+ CH[id]={W,n,x0:P.l+step/2,step,tip};
+ return `<div class="chart" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'')}">${g}<line class="xh" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}"/></svg></div>`;
+}
+function groupChart(id,series,label){
+ const W=340,H=176,P={l:40,r:8,t:12,b:22},k=series.length;
+ const max=niceMax(Math.max(0,...series.flatMap(s=>Object.values(s.v).map(x=>x||0))));
+ const step=(W-P.l-P.r)/7,gap=2,bw=Math.max(4,Math.min(14,(step*.78-(k-1)*gap)/k)),Y=v=>H-P.b-(H-P.t-P.b)*v/max;
+ let g=gridY(W,H,P,max);
+ WDO.forEach((wd,i)=>{const x0=P.l+i*step+(step-(k*bw+(k-1)*gap))/2;series.forEach((s,j)=>{const v=s.v[wd];if(!v)return;const y=Y(v);g+=`<path d="${barPath(x0+j*(bw+gap),y,bw,H-P.b-y,3)}" style="fill:${SC[s.st]||s.c}"/>`});g+=`<text class="ax" x="${P.l+i*step+step/2}" y="${H-6}" text-anchor="middle">${WDS[i]}</text>`});
+ CH[id]={W,n:7,x0:P.l+step/2,step,tip:i=>{const wd=WDO[i];const r=series.map(s=>tipRow(SC[s.st]||s.c,s.name||SN[s.st].n,s.v[wd]?eur(s.v[wd]):'zu')).join('');return`<b>Ø ${WDL[wd]}</b>${r}`}};
+ return `<div class="chart" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}<line class="xh" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}"/></svg></div>`;
+}
+const legend=sts=>`<div class="leg">${sts.map(st=>`<span><i style="background:${SC[st]}"></i>${SN[st].n}</span>`).join('')}</div>`;
+
+function chartTip(ev){
+ const c=ev.target.closest?ev.target.closest('[data-ch]'):null;
+ document.querySelectorAll('.chart .tip').forEach(x=>{if(!c||!c.contains(x)){const p=x.parentNode;x.remove();const l=p&&p.querySelector('.xh');if(l)l.style.opacity=0}});
+ if(!c)return;const d=CH[c.dataset.ch];if(!d)return;
+ const svg=c.querySelector('svg'),r=svg.getBoundingClientRect(),cr=c.getBoundingClientRect(),vx=(ev.clientX-r.left)/r.width*d.W;
+ const i=Math.max(0,Math.min(d.n-1,Math.round((vx-d.x0)/d.step)));const html=d.tip(i);
+ let tip=c.querySelector('.tip');if(!html){if(tip)tip.remove();return}
+ if(!tip){tip=document.createElement('div');tip.className='tip';c.appendChild(tip)}
+ tip.innerHTML=html;const X=d.x0+i*d.step,px=X/d.W*r.width+(r.left-cr.left),tw=tip.offsetWidth;
+ tip.style.left=Math.max(4,Math.min(c.clientWidth-tw-4,px-tw/2))+'px';tip.style.top='4px';
+ const l=c.querySelector('.xh');if(l){l.setAttribute('x1',X);l.setAttribute('x2',X);l.style.opacity=1}
+}
+app.addEventListener('pointermove',chartTip);app.addEventListener('pointerdown',chartTip);
+app.addEventListener('pointerout',ev=>{if(ev.pointerType!=='mouse')return;const c=ev.target.closest&&ev.target.closest('[data-ch]');if(c&&!c.contains(ev.relatedTarget)){c.querySelectorAll('.tip').forEach(x=>x.remove());const l=c.querySelector('.xh');if(l)l.style.opacity=0}});
+
+/* Kennzahlen je Markt aus Abendabschluss + Stunden */
+function periodFrom(){const p=S.sp||'saison';if(p==='saison')return null;const d=new Date();d.setDate(d.getDate()-(+p));return dk(d)}
+function standStats(st,from){
+ const tk=todayK();
+ const days=Object.entries(DB.days[st]||{}).filter(([k,d])=>k<=tk&&(!from||k>from)&&daySum(d)>0).sort(([a],[b])=>a<b?-1:1);
+ const R={st,days,n:days.length,tot:0,bar:0,karte:0,gut:0,split:0,best:null,hrs:0,hrsRev:0,hrsDays:0,emp:{},wd:{}};
+ const wdS={},wdN={};
+ days.forEach(([k,d])=>{const v=daySum(d);R.tot+=v;if(d.sum==null){R.bar+=+d.bar||0;R.karte+=+d.karte||0;R.gut+=+d.gut||0;R.split+=v}
+  if(!R.best||v>R.best.v)R.best={k,v};
+  const wd=new Date(k+'T12:00:00').getDay();wdS[wd]=(wdS[wd]||0)+v;wdN[wd]=(wdN[wd]||0)+1;
+  const hs=(d.hours||[]).reduce((s,h)=>s+(+h.h||0),0);if(hs>0){R.hrs+=hs;R.hrsRev+=v;R.hrsDays++}
+  (d.hours||[]).forEach(h=>{const e=R.emp[h.name]=R.emp[h.name]||{h:0,n:0};e.h+=+h.h||0;e.n++})});
+ for(const wd in wdS)R.wd[wd]=wdS[wd]/wdN[wd];
+ R.avg=R.n?R.tot/R.n:0;R.din=R.tot/8;R.eph=R.hrs?R.hrsRev/R.hrs:0;
+ const c=costPerDin(st);R.cpd=c.sum;R.waren=R.din*c.sum;
+ return R;
+}
+function unitCost(id,st){const a=id==='semgr'?A.semola:A[id];if(!a||!a.buy)return null;const o=(a.buy[storeOf(st)]||[]).find(x=>x.p!=null)||(a.buy.metro||[]).find(x=>x.p!=null);return o?o.p/o.s:null}
+function costPerDin(st){const items=[];let sum=0;for(const id in KZ){const k=KZ[id][st],u=unitCost(id,st);if(!(k>0)||u==null)continue;const c=k*u;sum+=c;items.push({id,c})}return{sum,items:items.sort((a,b)=>b.c-a.c)}}
+
+function kpi(l,v,s){return`<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b>${s?`<small>${esc(s)}</small>`:''}</div>`}
+function vStat(){
+ const sel=S.ss||'alle',from=periodFrom(),per=S.sp||'saison';
+ const head=`<div class="wrap"><div class="hero"><h2>Statistik</h2><p>${per==='saison'?'Ganze Saison':'Letzte '+per+' Tage'} · aus dem Abendabschluss</p></div>
+ <div class="seg" style="margin-top:10px">${[['alle','Vergleich'],...STANDS.map(s=>[s.id,s.n])].map(([k,l])=>`<button class="${sel===k?'on':''}" data-act="ss" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="chips" style="margin:10px 0 0">${[['saison','Saison'],['14','14 Tage'],['7','7 Tage']].map(([k,l])=>`<button class="chip ${per===k?'on':''}" data-act="sp" data-v="${k}">${l}</button>`).join('')}</div>`;
+ return head+(sel==='alle'?statAll(from):statOne(sel,from))+'</div>';
+}
+function statAll(from){
+ const R=STANDS.map(s=>standStats(s.id,from)),T={tot:0,n:0,din:0,hrs:0,hrsRev:0,waren:0,karte:0,split:0};
+ R.forEach(r=>{T.tot+=r.tot;T.n+=r.n;T.din+=r.din;T.hrs+=r.hrs;T.hrsRev+=r.hrsRev;T.waren+=r.waren;T.karte+=r.karte+r.gut;T.split+=r.split});
+ if(!T.n)return`<div class="empty">${icon('list',56)}<h3>Noch keine Umsätze</h3><p>Sobald die Stände abends abschließen, erscheinen hier die Zahlen.</p></div>`;
+ const keys=[...new Set(R.flatMap(r=>r.days.map(([k])=>k)))].sort();
+ const series=R.filter(r=>r.n).map(r=>{const m=Object.fromEntries(r.days.map(([k,d])=>[k,daySum(d)]));return{st:r.st,v:keys.map(k=>m[k]??null)}});
+ const row=(l,f)=>`<tr><td>${l}</td>${R.map(r=>`<td>${r.n?f(r):'–'}</td>`).join('')}</tr>`;
+ return `<div class="kpis">${kpi('Umsatz alle Märkte',eur(T.tot),T.n+' Verkaufstage')}${kpi('Dinnele',fmt(T.din,0),'bei 8 € pro Stück')}${kpi('Mitarbeiterstunden',T.hrs?fmt(T.hrs,0)+' h':'–',T.hrs?'Umsatz pro Std. '+eur(T.hrsRev/T.hrs):'noch keine Stunden')}${kpi('Wareneinsatz ≈',eur(T.waren),T.tot?fmt(T.waren/T.tot*100,0)+' % vom Umsatz':'')}</div>
+ <div class="grp"><span>Umsatz pro Tag</span></div>${legend(series.map(s=>s.st))}${lineChart('cmpDay',keys,series,'Umsatz pro Tag je Markt')}
+ <div class="grp"><span>Ø Umsatz nach Wochentag</span></div>${legend(R.filter(r=>r.n).map(r=>r.st))}${groupChart('cmpWd',R.filter(r=>r.n).map(r=>({st:r.st,v:r.wd})),'Durchschnittlicher Umsatz nach Wochentag')}
+ <div class="grp"><span>Märkte im Vergleich</span></div>
+ <div class="box kz"><table class="stbl"><tr><th></th>${R.map(r=>`<th><i class="sw" style="background:${SC[r.st]}"></i>${SHORT[r.st]}</th>`).join('')}</tr>
+ ${row('Umsatz',r=>eur(r.tot),()=>eur(T.tot))}
+ ${row('Verkaufstage',r=>r.n,()=>T.n)}
+ ${row('Ø pro Tag',r=>eur(r.avg),()=>eur(T.tot/T.n))}
+ ${row('Bester Tag',r=>eur(r.best.v)+'<small>'+dShort(r.best.k)+'</small>')}
+ ${row('Dinnele ≈',r=>fmt(r.din,0),()=>fmt(T.din,0))}
+ ${row('Karte + Gutsch.',r=>r.split?fmt((r.karte+r.gut)/r.split*100,0)+' %':'–',()=>T.split?fmt(T.karte/T.split*100,0)+' %':'')}
+ ${row('Stunden',r=>r.hrs?fmt(r.hrs,1):'–',()=>T.hrs?fmt(T.hrs,1):'')}
+ ${row('€ pro Stunde',r=>r.hrs?eur(r.eph):'–',()=>T.hrs?eur(T.hrsRev/T.hrs):'')}
+ ${row('Ware ≈',r=>eur(r.waren)+'<small>'+fmt(r.cpd/8*100,0)+' %</small>',()=>eur(T.waren))}
+ </table></div>
+ <p class="meta">Umsatz aus dem Abendabschluss (Lindau bisher nur Tagessumme). Stunden nur von Tagen, an denen sie eingetragen sind; Mathis und Flo zählen nicht mit. Ware = geschätzter Wareneinsatz aus Verbrauch je Dinnele × Einkaufspreis netto, ohne Mehl und Holz; % vom Verkaufspreis 8 €.</p>`;
+}
+function statOne(st,from){
+ const r=standStats(st,from),s=SN[st];
+ if(!r.n)return`<div class="empty">${icon(st,56)}<h3>Noch keine Umsätze</h3><p>Für ${esc(s.n)} gibt es in diesem Zeitraum noch keinen Abendabschluss.</p></div>`;
+ const keys=r.days.map(([k])=>k),vals=r.days.map(([,d])=>daySum(d));
+ const bi=vals.indexOf(Math.max(...vals));
+ const tip=i=>{const[k,d]=r.days[i],hs=(d.hours||[]).reduce((a,h)=>a+(+h.h||0),0);return`<b>${dkLabel(k)} · ${eur(daySum(d))}</b>${d.sum==null?tipRow('var(--p-bar)','Bar',eur(d.bar||0))+tipRow('var(--p-karte)','Karte',eur(d.karte||0))+(d.gut?tipRow('var(--p-gut)','Gutschein',eur(d.gut)):''):''}${hs?`<div class="tr"><span>Stunden</span><b>${fmt(hs,1)} h</b></div>`:''}`};
+ const pay=r.split?[['bar','Bar',r.bar],['karte','Karte',r.karte],['gut','Gutschein',r.gut]].filter(x=>x[2]>0):[];
+ const emp=Object.entries(r.emp).sort((a,b)=>b[1].h-a[1].h);
+ const u=usage(st);
+ return `<div class="kpis">${kpi('Umsatz',eur(r.tot),r.n+' Verkaufstage')}${kpi('Ø pro Tag',eur(r.avg),'≈ '+fmt(r.avg/8,0)+' Dinnele')}${kpi('Bester Tag',eur(r.best.v),dkLabel(r.best.k))}${kpi('Dinnele',fmt(r.din,0),'bei 8 € pro Stück')}${kpi('Stunden',r.hrs?fmt(r.hrs,1)+' h':'–',r.hrs?r.hrsDays+' Tage erfasst':'noch keine Stunden')}${kpi('€ pro Stunde',r.hrs?eur(r.eph):'–',r.hrs?'Umsatz ÷ Mitarbeiterstunden':'')}</div>
+ ${pay.length?`<div class="grp"><span>Zahlungsarten</span></div><div class="box" style="padding:12px 14px"><div class="pbar">${pay.map(([k,,v])=>`<i style="width:${v/r.split*100}%;background:var(--p-${k})"></i>`).join('')}</div><div class="leg" style="margin:10px 0 0">${pay.map(([k,l,v])=>`<span><i style="background:var(--p-${k})"></i>${l} ${fmt(v/r.split*100,0)} % · ${eur(v)}</span>`).join('')}</div></div>`:''}
+ <div class="grp"><span>Umsatz pro Tag</span><span>antippen für Details</span></div><div class="leg"><span><i class="dash"></i>Ø ${eur(r.avg)} pro Tag</span></div>${barChart('oneDay',keys.map(dShort),vals,SC[st],tip,{avg:r.avg,best:bi,label:'Umsatz pro Tag '+s.n})}
+ <div class="grp"><span>Ø nach Wochentag</span></div>${groupChart('oneWd',[{st,v:r.wd}],'Durchschnittlicher Umsatz nach Wochentag '+s.n)}
+ <div class="grp"><span>Stunden je Mitarbeiter</span><span>${r.hrs?fmt(r.hrs,1)+' h':''}</span></div>
+ ${emp.length?`<div class="box kz"><table class="stbl"><tr><th>Name</th><th>Tage</th><th>Stunden</th><th>Ø/Tag</th></tr>${emp.map(([n,e])=>`<tr><td>${esc(n)}</td><td>${e.n}</td><td>${fmt(e.h,2)}</td><td>${fmt(e.h/e.n,1)}</td></tr>`).join('')}</table></div>`:`<div class="box"><p class="meta" style="padding:12px 0;margin:0">Noch keine Stunden erfasst. Sie kommen ab jetzt jeden Abend aus dem Abendabschluss.</p></div>`}
+ <div class="grp"><span>Tage</span><span>neueste zuerst</span></div>
+ <div class="box kz"><table class="stbl"><tr><th>Tag</th><th>Umsatz</th>${r.split?'<th>Bar</th><th>Karte</th>':''}<th>Std.</th></tr>${r.days.slice().reverse().map(([k,d])=>{const hs=(d.hours||[]).reduce((a,h)=>a+(+h.h||0),0);return`<tr><td>${dkLabel(k)}</td><td><b>${eur(daySum(d))}</b></td>${r.split?`<td>${d.sum==null?eur(d.bar||0):'–'}</td><td>${d.sum==null?eur((+d.karte||0)+(+d.gut||0)):'–'}</td>`:''}<td>${hs?fmt(hs,1):'–'}</td></tr>`}).join('')}</table></div>
+ ${u?`<div class="grp"><span>Verbrauch pro Dinnele</span><span>${when(u.from).slice(3,10)}–${when(u.to).slice(3,10)}</span></div><div class="box kz"><table class="stbl"><tr><th></th><th>Ist</th><th>Soll</th><th>Mehrkosten</th></tr>${u.items.map(x=>`<tr><td>${icon(x.id,26)} ${esc(x.n)}</td><td style="color:${x.over>.1?'var(--em)':'var(--ink)'}">${fmt(x.per,0)} g</td><td>${fmt(x.soll,0)} g</td><td>${x.cost>0?eur(x.cost):'–'}</td></tr>`).join('')}</table></div>`:''}
+ <p class="meta">Karte enthält Gutscheine. Stunden ohne Mathis und Flo.</p>`;
+}
+
+/* ================= Chef: Bedarf pro Dinnele ================= */
+function kzUnit(id,ref,per){const a=id==='semgr'?A.semola:A[id];let u=a.pk?'g':a.u,f=1,x=ref*per;if((u==='kg'||u==='l')&&x<1){f=1000;u=u==='kg'?'g':'ml'}else if(u==='g'&&x>=1000){f=.001;u='kg'}return{u:{Stück:'Stück',Würfel:'Würfel',Rollen:'Rollen'}[u]||u,f}}
+const kzNum=(x)=>fmt(x,x>=100?0:x>=10?1:x>=1?2:3);
+function vBedarf(){
+ const per=S.kper||1,ids=Object.keys(KZ).filter(id=>STANDS.some(s=>KZ[id][s.id]>0));
+ const D={};let Dt=0;STANDS.forEach(s=>{const r=standStats(s.id,null);D[s.id]=r.din;Dt+=r.din});
+ const avg=id=>Dt>0?STANDS.reduce((a,s)=>a+KZ[id][s.id]*D[s.id],0)/Dt:STANDS.reduce((a,s)=>a+KZ[id][s.id],0)/STANDS.length;
+ const C=Object.fromEntries(STANDS.map(s=>[s.id,costPerDin(s.id)]));
+ const cAvg=Dt>0?STANDS.reduce((a,s)=>a+C[s.id].sum*D[s.id],0)/Dt:0;
+ const top=STANDS.map(s=>s.id);const drivers={};STANDS.forEach(s=>C[s.id].items.forEach(x=>drivers[x.id]=(drivers[x.id]||0)+x.c*(Dt>0?D[s.id]/Dt:1/3)));
+ const drv=Object.entries(drivers).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ return `<div class="grp"><span>Bedarf pro Dinnele</span><span>gemessen</span></div>
+ <div class="seg" style="margin-top:0">${[[1,'1 Dinnele'],[100,'100 Dinnele'],[1000,'1.000 Dinnele']].map(([k,l])=>`<button class="${per===k?'on':''}" data-act="kper" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="box kz"><table class="stbl bed"><tr><th>Artikel</th>${top.map(st=>`<th><i class="sw" style="background:${SC[st]}"></i>${SHORT[st]}</th>`).join('')}<th>Ø</th></tr>
+ ${ids.map(id=>{const m=avg(id),U=kzUnit(id,m,per);return`<tr><td><span class="an">${esc(kzName(id))}<small>${esc(U.u)}</small></span></td>${top.map(st=>`<td>${KZ[id][st]>0?kzNum(KZ[id][st]*per*U.f):'–'}</td>`).join('')}<td><b>${kzNum(m*per*U.f)}</b></td></tr>`}).join('')}</table></div>
+ <div class="grp"><span>Wareneinsatz pro Dinnele</span><span>Schätzung, netto</span></div>
+ <div class="box kz"><table class="stbl"><tr><th></th>${top.map(st=>`<th><i class="sw" style="background:${SC[st]}"></i>${SHORT[st]}</th>`).join('')}<th>Ø</th></tr>
+ <tr><td>pro Dinnele</td>${top.map(st=>`<td>${eur2(C[st].sum)}</td>`).join('')}<td><b>${cAvg?eur2(cAvg):'–'}</b></td></tr>
+ <tr><td>vom Preis 8 €</td>${top.map(st=>`<td>${fmt(C[st].sum/8*100,0)} %</td>`).join('')}<td><b>${cAvg?fmt(cAvg/8*100,0)+' %':'–'}</b></td></tr></table></div>
+ <div class="box">${drv.map(([id,c])=>`<div class="wl">${icon(id==='semgr'?'semola':id,28)}<span class="t">${esc(kzName(id))}<span>${fmt(c/Math.max(cAvg,1e-9)*100,0)} % vom Wareneinsatz</span></span><b>${eur2(c)}</b></div>`).join('')}</div>
+ <p class="meta">Gemessen aus Bestand, Einkäufen und Umsatz (19.11.–01.12.), Gewürze geschätzt. Ø gewichtet nach verkauften Dinnele. Preise: Metro bzw. Edeka (Lindau) ohne Staffel, ohne Mehl und Holz.</p>`;
 }
 
 /* ================= Rendern ================= */
@@ -903,7 +1094,7 @@ function render(){
   h=top(s.n,sub,['vorbereiten','entsorgt'].includes(S.tab)?backBtn:'')+`<main>${v()}</main>`+nav([['heute','Heute',ui.home,unread||''],['zaehlen','Zählen',ui.count],['einkauf','Einkauf',ui.cart,badge||''],['abend','Abend',ui.moon]]);
  } else {
   if(S.detail)h=vApprove();
-  else h=top('Event Kitchen','Chef-Zugang')+`<main>${S.tab==='kz'?vKZ():vOverview()}</main>`+nav([['uebersicht','Übersicht',ui.grid],['kz','Kennzahlen',ui.chart]]);
+  else h=top('Event Kitchen','Chef-Zugang')+`<main>${S.tab==='kz'?vKZ():S.tab==='stat'?vStat():vOverview()}</main>`+nav([['uebersicht','Übersicht',ui.grid],['stat','Statistik',ui.stat],['kz','Kennzahlen',ui.chart]]);
  }
  if(S.role&&LIVE&&!NET)h+=`<div class="offl">Offline · wird übertragen, sobald wieder Netz da ist</div>`;
  if(S.toast)h+=`<div class="toast">${esc(S.toast)}</div>`;
@@ -961,17 +1152,23 @@ app.addEventListener('click',ev=>{
   case'absend':{const B=S.ab,sum=abSum(B),ppl=Object.keys(B.people);if(!(sum>0&&ppl.length&&ppl.every(n=>B.people[n].b&&B.people[n].e))){toast('Umsatz und mindestens eine Person fehlen');break}
    DB.days[S.st]=DB.days[S.st]||{};DB.days[S.st][todayK()]={bar:numd(B.bar)||0,karte:numd(B.karte)||0,gut:numd(B.gut)||0,hours:ppl.map(n=>({name:n,...B.people[n],h:hoursOf(B.people[n].b,B.people[n].e,B.people[n].pa)})),ts:Date.now()};save();S.ab=null;S.abSent=true;render();window.scrollTo(0,0);confetti();break}
   case'abedit':S.abSent=false;S.ab=initAB();render();break;
+  case'ss':S.ss=v;render();window.scrollTo(0,0);break;
+  case'sp':S.sp=v;render();break;
+  case'kper':S.kper=+v;render();break;
   case'open':S.ledit=false;S.ladd=false;S.detail=v;render();window.scrollTo(0,0);break;
   case'back':S.detail=null;S.ledit=false;S.ladd=false;render();break;
   case'renew':S.ed[S.detail]=null;edFor(S.detail).force=1;render();break;
   case'rev':{const e=S.ed[S.detail];e.rev=+v;DB.rev[S.detail]=+v;save();recalc(S.detail);render();break}
   case'store':{const e=S.ed[S.detail];e.store=v;recalc(S.detail,true);render();break}
   case'last':{const e=S.ed[S.detail];e.last=!e.last;recalc(S.detail,true);render();break}
-  case'ln':{const e=S.ed[S.detail],y=e.lines[+v];y.n=Math.max(0,y.n+(+t.dataset.d));const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);if(o)y.p=tierP(o,y.n);render();break}
+  case'ln':{const e=S.ed[S.detail],y=e.lines[+v];y.man=1;y.n=Math.max(0,y.n+(+t.dataset.d));const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);if(o)y.p=tierP(o,y.n);render();break}
   case'addline':{const e=S.ed[S.detail],a=A[v],o=(a.buy[e.store]||a.buy.metro)[0];e.lines.push({a:v,l:o.l,s:o.s,n:1,orig:1,p:o.p,base:o.p,done:false});e.skip=e.skip.filter(z=>z.a.id!==v);render();break}
   case'approve':{const st=S.detail,e=S.ed[st];const lines=e.lines.filter(y=>y.n>0).map(y=>({...y,done:false}));const raw={};lines.forEach(x=>raw[x.a]=(raw[x.a]||0)+x.n*x.s);DB.lists[st]={status:'freigegeben',ts:Date.now(),store:e.store,rev:e.rev,note:e.note,last:e.last,lines,raw};save();S.ed[st]=null;S.detail=null;toast(SN[st].n+': Liste freigegeben');confetti();break}
  }
 });
+app.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('qn'))ev.target.blur()});
+app.addEventListener('focusin',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('qn')){t._sel=1;setTimeout(()=>{try{t.select()}catch(e){}},0)}});
+app.addEventListener('click',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('qn')&&t._sel){t._sel=0;try{t.select()}catch(e){}}});
 app.addEventListener('input',ev=>{
  const t=ev.target;
  if(t.dataset.in){const id=t.dataset.in;const v=t.value.trim()===''?undefined:numd(t.value);S.draft[id]=v===null?undefined:v;const r=document.getElementById('r-'+id);if(r){r.classList.toggle('set',S.draft[id]!==undefined);r.classList.remove('miss')}const f=document.getElementById('foot');if(f)f.outerHTML=footCount();return}
@@ -988,6 +1185,8 @@ app.addEventListener('input',ev=>{
 app.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.photo&&t.files&&t.files[0]){readPhoto(t.files[0]);return}
  if(t.dataset.aimg&&t.files&&t.files[0]){const id=t.dataset.aimg,fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const z=192,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);DB.img[id]=c.toDataURL('image/jpeg',.78);save();toast('Foto gespeichert');render()};img.src=fr.result};fr.readAsDataURL(t.files[0]);return}
+ if(t.dataset.lqn!==undefined){const l=curList();if(!l)return;const y=l.lines[+t.dataset.lqn];if(!y)return;y.n=Math.max(0,Math.round(numd(t.value)||0));const o=(A[y.a].buy[l.store]||A[y.a].buy.metro).find(z=>z.l===y.l);if(o)y.p=tierP(o,y.n);y.orig=y.n;l.raw=rawOfLines(l.lines);save();render();return}
+ if(t.dataset.lnn!==undefined){const e=S.ed[S.detail],y=e&&e.lines[+t.dataset.lnn];if(!y)return;y.man=1;y.n=Math.max(0,Math.round(numd(t.value)||0));const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);if(o)y.p=tierP(o,y.n);render();return}
  if(t.dataset.rev){recalc(S.detail);render()}
  if(t.dataset.prev!==undefined){const v=parseInt(t.value.replace(/\D/g,''),10);S.pp.rev[S.pp.day]=isNaN(v)?0:v;render()}
  if(t.dataset.phave){render()}
