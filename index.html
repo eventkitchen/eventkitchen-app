@@ -515,7 +515,7 @@ async function doLogin(who,pin){
  if(!LIVE){enter(who);S.pinFor=null;S.pin='';render();window.scrollTo(0,0);return}
  S.busy=true;render();
  const r=await signIn(who,pin);S.busy=false;
- if(r!=='ok'){S.pin='';S.pinErr=r==='bad'?'Falscher Code':r==='rate'?'Zu viele Versuche, bitte kurz warten':'Keine Verbindung';buzz();render();return}
+ if(r!=='ok'){S.pin='';S.pinErr=r==='bad'?'Falscher Code – Codes legt der Chef fest':r==='rate'?'Zu viele Versuche, bitte kurz warten':'Keine Verbindung';buzz();render();return}
  S.pinFor=null;S.pin='';S.pinErr='';DB=blankDB();SY=newSY();enter(who);S.loading=true;render();window.scrollTo(0,0);
  const ok=await pull();S.loading=false;persist();render();if(!ok)toast('Daten konnten nicht geladen werden');
 }
@@ -719,7 +719,7 @@ function vPin(){
  <div class="pad">${['1','2','3','4','5','6','7','8','9','','0',''].map((k,i)=>k?`<button data-act="key" data-v="${k}">${k}</button>`:i===9?'<span></span>':`<button class="tx" data-act="${S.pin.length?'key':'pinclose'}" data-v="⌫">${S.pin.length?'Löschen':'Abbrechen'}</button>`).join('')}</div></div></div>`;
 }
 function top(title,sub,left){
- return `<header class="top"><div class="wrap"><div class="l">${left||`<img class="hlogo" src="${LOGO_SM}" alt="">`}</div><h1>${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</h1><div class="r"><button class="ib" data-act="logout" aria-label="Abmelden">${ui.out}</button></div></div></header>`;
+ return `<header class="top"><div class="wrap"><div class="l">${left||`<img class="hlogo" src="${LOGO_SM}" alt="">`}</div><h1>${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</h1><div class="r">${S.asChef&&S.role==='stand'?`<button class="ib" data-act="tochef" aria-label="Zurück zum Chef-Zugang" style="font-size:15px;font-weight:600;gap:4px;display:flex">${ui.grid}<span>Chef</span></button>`:`<button class="ib" data-act="logout" aria-label="Abmelden">${ui.out}</button>`}</div></div></header>`;
 }
 const backBtn=`<button class="ib" data-act="tab" data-v="heute" aria-label="zurück" style="font-size:17px;gap:2px;display:flex">${ui.back}<span style="font-size:17px">Heute</span></button>`;
 function nav(items){
@@ -924,12 +924,15 @@ function vOverview(){
   if(openToday(s.id)&&now.getHours()>=18&&!abDone(s.id,tk))alerts.push({k:'y',id:'moon',t:`${s.n}: Abendabschluss heute noch offen`,d:now.getHours()>=23?'Erinnerung um 23 Uhr ist rausgegangen':'Erinnerung geht um 23 Uhr raus, falls nichts kommt'})});
  return `<div class="wrap"><div class="hero"><h2>Hallo Mathis</h2><p>${WDL[now.getDay()]}, ${p2(now.getDate())}.${p2(now.getMonth()+1)}.</p></div>
  ${pushRow()}
+ ${codeHint()}
  ${alerts.length?`<div class="grp"><span>Achtung</span><span>${alerts.length}</span></div>${alerts.map(a=>`<div class="alert ${a.k==='y'?'y':''}">${icon(a.id,30,a.k==='y'?'var(--sun2)':'var(--em2)')}<div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></div>`).join('')}`:''}
  <div class="grp"><span>Stände</span></div>
  ${STANDS.map(s=>{const c=DB.counts[s.id],x=status(s.id),r=x.k==='w'?reach(s.id):[],ld=lastDay(s.id),d=ld&&DB.days[s.id][ld],ph=DB.photos[s.id];
  return `<button class="card" data-act="open" data-v="${s.id}"><div style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap">${icon(s.id,30)}<h3 style="flex:1">${s.n}</h3><span class="tag ${x.k}">${esc(x.t)}</span></div>
  <div style="display:flex;gap:12px;margin-top:10px;align-items:center">${ph&&ph.url?`<img class="thumb" src="${ph.url}" alt="Holz">`:''}<div class="meta">${d?`<b style="color:var(--ink)">${dkLabel(ld)}: ${eur(daySum(d))}</b>${d.sum==null?` · Bar ${eur(d.bar)} · Karte ${eur(d.karte)} · Gutsch. ${eur(d.gut)}`:''}<br>`:''}${c?'Bestand '+when(c.ts):'Noch kein Bestand'} · ${STORES[s.store]}${ph?' · Holz: '+esc(ph.level||'Foto'):''}</div></div>
  ${r.length?`<div class="chips">${r.map(z=>`<span class="tag ${z.e<3000?'e':'n'}">${esc(z.n)} ~${eur(z.e)}</span>`).join('')}</div>`:''}</button>`}).join('')}
+ <div class="grp"><span>Stand öffnen</span><span>zählen, Einkauf, Abend</span></div>
+ <div class="acts">${STANDS.map(s=>`<button class="act" data-act="asstand" data-v="${s.id}">${icon(s.id,30)}<span class="at"><b>${s.n}</b><span>So arbeiten wie am Stand</span></span><span class="rt2">${chev}</span></button>`).join('')}</div>
  <div class="grp"><span>Pinnwand</span><span>erscheint bei den Ständen</span></div>
  ${(()=>{const n=S.nt||{to:'alle',text:''};return `<div class="seg" style="margin-top:0">${[['alle','Alle'],...STANDS.map(s=>[s.id,s.n])].map(([k,l])=>`<button class="${n.to===k?'on':''}" data-act="ntto" data-v="${k}">${l}</button>`).join('')}</div><label class="fld" style="margin-top:10px"><textarea data-nt="1" placeholder="z. B. Morgen kommt die Lebensmittelkontrolle">${esc(n.text)}</textarea></label><button class="btn ghost" data-act="ntsend">Anheften</button>`})()}
  ${DB.notes.length?`<div class="box">${DB.notes.slice(-5).reverse().map(x=>`<div class="wl">${icon('note',28)}<span class="t">${esc(x.text)}<span>${x.to==='alle'?'Alle Stände':esc(SN[x.to].n)} · ${when(x.ts)}</span></span><button class="ib" data-act="ntdel" data-v="${x.id}" aria-label="löschen">${ui.x}</button></div>`).join('')}</div>`:''}
@@ -1137,6 +1140,13 @@ function vZugang(){
  <label class="fld" style="margin-top:0"><span>Wiederholen</span><input type="password" data-cpw="2" autocomplete="new-password"></label>
  <button class="btn ghost" data-act="cpwset">Chef-Passwort ändern</button></div>`;
 }
+function codeHint(){
+ if(!LIVE||!AUTH||AUTH.who!=='chef')return'';
+ if(!S.zsLoaded){S.zsLoaded=1;fn('konto',{action:'status'},1).then(j=>{S.zs=j.set||{};softRender()}).catch(()=>{S.zs=null;S.zsLoaded=0})}
+ const zs=S.zs;if(!zs)return'';const miss=STANDS.filter(s=>!zs[s.id]);if(!miss.length)return'';
+ return `<div class="alert y" style="margin-top:14px">${icon('alert',30,'var(--sun2)')}<div><b>Stand-Codes fehlen</b><span>Ohne Code kann sich der Stand nicht anmelden. Je Markt 4 Ziffern eingeben und „Setzen“ tippen.</span></div></div>
+ <div class="box">${miss.map(s=>`<div class="wl">${icon(s.id,28)}<span class="t">${s.n}<span>noch kein Code</span></span><input class="pinin" data-zpin="${s.id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Code" autocomplete="off"><button class="chip em on" data-act="zset" data-v="${s.id}">Setzen</button></div>`).join('')}</div>`;
+}
 /* ================= Chef: Bedarf pro Dinnele ================= */
 function kzUnit(id,ref,per){const a=id==='semgr'?A.semola:A[id];let u=a.pk?'g':a.u,f=1,x=ref*per;if((u==='kg'||u==='l')&&x<1){f=1000;u=u==='kg'?'g':'ml'}else if(u==='g'&&x>=1000){f=.001;u='kg'}return{u:{Stück:'Stück',Würfel:'Würfel',Rollen:'Rollen'}[u]||u,f}}
 const kzNum=(x)=>fmt(x,x>=100?0:x>=10?1:x>=1?2:3);
@@ -1192,6 +1202,8 @@ app.addEventListener('click',ev=>{
   case'push':enablePush();break;
   case'pinclose':S.pinFor=null;S.pin='';render();break;
   case'key':{if(S.busy)break;buzz();const L=pinLen();S.pinErr='';if(v==='⌫')S.pin=S.pin.slice(0,-1);else if(S.pin.length<L)S.pin+=v;if(S.pin.length===L){doLogin(S.pinFor,S.pin);break}render();break}
+  case'asstand':Object.assign(S,{role:'stand',st:v,tab:'heute',asChef:1,draft:{},sent:false,miss:false,pp:null,ab:null,abSent:false,ledit:false,ladd:false});render();window.scrollTo(0,0);break;
+  case'tochef':Object.assign(S,{role:'chef',st:null,tab:'uebersicht',asChef:0,detail:null,draft:{},ab:null,abSent:false,pp:null,ledit:false,ladd:false});render();window.scrollTo(0,0);break;
   case'logout':doLogout();break;
   case'tab':S.ledit=false;S.ladd=false;S.tab=v;if(v==='zaehlen')S.sent=false;render();window.scrollTo(0,0);break;
   case'inc':case'dec':{buzz();const a=A[v],cur=typeof S.draft[v]==='number'?S.draft[v]:(act==='inc'?0:null);if(cur===null){setDraft(v,0);break}setDraft(v,Math.max(0,Math.round((cur+(act==='inc'?a.st:-a.st))*1000)/1000));break}
