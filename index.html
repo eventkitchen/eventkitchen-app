@@ -155,7 +155,7 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .mini button{width:32px;height:32px;font-size:20px}
 .mini b{min-width:26px;text-align:center;font-size:16px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:light-dark(rgba(30,30,30,.9),rgba(235,235,245,.92));color:light-dark(#fff,#000);padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;z-index:40;max-width:90vw;text-align:center;backdrop-filter:blur(10px)}
-.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;animation:fade .2s}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center}
 .sheet>div{width:100%;max-width:360px;padding:calc(env(safe-area-inset-top,0px) + 20px) 28px calc(20px + env(safe-area-inset-bottom,0px));text-align:center}
 .sheet h3{font-size:22px;font-weight:600;margin:0 0 4px}
 .pins{display:flex;justify-content:center;gap:20px;margin:22px 0 34px}
@@ -225,6 +225,12 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .pwpage{min-height:100vh;min-height:100svh;background:var(--bg);display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 48px) 24px calc(env(safe-area-inset-bottom,0px) + 40px)}.pwpage>div{width:100%;max-width:380px;text-align:center}.pwpage h3{font-size:24px;font-weight:700;margin:0 0 4px}.pwpage .fld{text-align:left}.pwpage .fld>span{margin-left:4px}.pwpage .fld input{background:var(--card)}
 .pbar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
 .pbar i{display:block;height:100%}
+.tempb{padding:12px 14px;margin-top:8px}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tgrid label{display:block;text-align:center}.tgrid span{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.tgrid input{width:100%;height:44px;border:0;border-radius:10px;background:var(--bg);text-align:center;font-size:19px;font-weight:600;color:var(--ink)}
+.tgrid input.hot{color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+details summary{list-style:none}details summary::-webkit-details-marker{display:none}details summary::after{content:' ›'}details[open] summary::after{content:' ⌄'}
 .wv{padding:12px 14px 14px;margin-bottom:10px}
 .wvh{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:.5px solid var(--sep)}
 .wvh .t b{display:block;font-size:17px;font-weight:600}.wvh .t span{display:block;font-size:13px;color:var(--mute)}
@@ -330,7 +336,6 @@ const KZ=Object.fromEntries(['schmand','vegan','kaese','speck','hefe','rollmehl'
 const WARN=[['schmand','Schmand',3.39],['kaese','Käse',3.99],['speck','Speck',7.49]];
 const CHECK={auf:{n:'Öffnen',items:['Kühlschranktemperaturen messen','Lichter anmachen','Außenbereich sauber machen (fegen, Theke & Flächen wischen)']},zu:{n:'Schließen',items:['Heizlüfter ausmachen und Wasser abdrehen','Müll wegbringen','Abwasser leeren','Lichter aus']},woche:{n:'Diese Woche',items:['Kühlschränke putzen','Teigmaschine putzen','Regale ordnen']}};
 const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();return y+'-W'+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0')};
-const TIPS={schmand:'Soße mit einer festen Kelle pro Dinnele auftragen, Kelle für 50 g markieren.',kaese:'Käse mit Messbecher oder fester Handvoll streuen, einmal 20 g abwiegen und allen zeigen.',speck:'Speck vorab portionieren (7 g pro Dinnele) oder mit einem Löffel dosieren.',vegan:'Vegane Soße wie die normale mit fester Kelle dosieren.'};
 async function myEndpoint(){try{const reg='serviceWorker' in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();return sub?sub.endpoint:null}catch(e){return null}}
 function notify(to,title,body,url,tag,self){if(!LIVE||!AUTH)return Promise.resolve();return(async()=>{try{const ex=self?null:await myEndpoint();return await fn('push',{to,title,body,url:url||'./',tag:tag||'',except:ex},1)}catch(e){return null}})()}
 const REASONS=['Verdorben','Runtergefallen','Abgelaufen','Verbrannt','Sonstiges'];
@@ -418,10 +423,11 @@ const LSK='ek-app-v1',LSA='ek-auth-v1',EPOCH='1970-01-01T00:00:00Z';
 const PERST=['counts','hist','buys','lists','days','photos','check','seen','rev','waste'];
 const GLOB={notes:'all',soll:'all',prepc:'all',img:'all',emp:'shared'};
 const blankDB=()=>({counts:{},hist:{},buys:{},lists:{},days:{},photos:{},check:{},seen:{},rev:{},waste:[],notes:[],soll:{schmand:50,kaese:20,speck:7},prepc:null,img:{},emp:[],cfg:null});
-const newSY=()=>({since:EPOCH,h:{},pend:{}});
+const newSY=()=>({since:EPOCH,h:{},pend:{},hv:2});
 let DB=blankDB(),SY=newSY(),AUTH=null,NET=true;
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+function stab(v){if(v===undefined||v===null||typeof v!=='object')return v===undefined?'null':JSON.stringify(v);if(Array.isArray(v))return'['+v.map(stab).join(',')+']';return'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}'}
 function hsh(x){let h=5381;for(let i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return x.length+'.'+h.toString(36)}
 const canW=st=>!!AUTH&&(AUTH.who==='chef'||st===AUTH.who||st==='shared');
 function applyCfg(v){if(!v)return;DB.cfg=v;if(v.kz)for(const k in v.kz)KZ[k]=Object.assign({lev:0,man:0,lin:0},v.kz[k]);if(v.dayrev)Object.assign(DAYREV,v.dayrev);if(v.rev)STANDS.forEach(s=>{if(v.rev[s.id])s.rev=v.rev[s.id]});if(v.emp)EMP.splice(0,EMP.length,...v.emp);if(v.rec)for(const id in v.rec)if(A[id])A[id].rec=v.rec[id]}
@@ -446,7 +452,7 @@ function persist(){
 function mark(){
  if(!LIVE||!AUTH)return;
  const d=docsOf();
- for(const k in d){if(!canW(d[k].st))continue;if(SY.h[k]!==hsh(JSON.stringify(d[k].v)))SY.pend[k]=1}
+ for(const k in d){if(!canW(d[k].st))continue;if(SY.h[k]!==hsh(stab(d[k].v)))SY.pend[k]=1}
  if(Object.keys(SY.pend).length)schedFlush(600);
 }
 const save=()=>{mark();persist()};
@@ -479,7 +485,7 @@ async function flush(){
  if(!LIVE||!AUTH||flBusy)return;
  const ks=Object.keys(SY.pend);if(!ks.length)return;
  flBusy=true;const d=docsOf(),rows=[],hs={};
- for(const k of ks){const x=d[k];if(!x||!canW(x.st)){delete SY.pend[k];continue}const j=JSON.stringify(x.v);hs[k]=hsh(j);rows.push({k,st:x.st,v:x.v})}
+ for(const k of ks){const x=d[k];if(!x||!canW(x.st)){delete SY.pend[k];continue}hs[k]=hsh(stab(x.v));rows.push({k,st:x.st,v:x.v})}
  try{
   for(let i=0;i<rows.length;i+=8)await api('/rest/v1/kv?on_conflict=k',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.slice(i,i+8))});
   for(const k in hs){SY.h[k]=hs[k];delete SY.pend[k]}
@@ -499,7 +505,7 @@ async function pull(){
   for(const r of rows){
    if(!SY.since||SY.since===EPOCH||new Date(r.updated_at)>new Date(SY.since))SY.since=r.updated_at;
    if(SY.pend[r.k])continue;
-   const h=hsh(JSON.stringify(r.v));if(SY.h[r.k]===h)continue;
+   const h=hsh(stab(r.v));if(SY.h[r.k]===h)continue;
    SY.h[r.k]=h;applyDoc(r.k,r.v);ch=true;
   }
   setNet(true);if(ch){persist();if(!S.loading)softRender()}
@@ -528,7 +534,7 @@ async function doLogin(who,pin){
  const r=await signIn(who,pin);S.busy=false;
  if(r!=='ok'){S.pin='';S.pinErr=r==='bad'?'Falscher Code – Codes legt der Chef fest':r==='rate'?'Zu viele Versuche, bitte kurz warten':'Keine Verbindung';buzz();render();return}
  S.pinFor=null;S.pin='';S.pinErr='';DB=blankDB();SY=newSY();enter(who);S.loading=true;render();window.scrollTo(0,0);
- const ok=await pull();S.loading=false;persist();render();if(!ok)toast('Daten konnten nicht geladen werden');
+ const ok=await pull();S.loading=false;persist();render();if(!ok)toast('Daten konnten nicht geladen werden');ensurePush();
 }
 async function doLogout(){
  if(!LIVE){Object.assign(S,{role:null,st:null,detail:null,ed:{},draft:{},sent:false,pp:null,ab:null,abSent:false});render();window.scrollTo(0,0);return}
@@ -546,8 +552,22 @@ function pushRow(){
  if(!LIVE||!AUTH||!('serviceWorker' in navigator))return'';
  if(isIOS&&!isApp())return `<div class="banner">${icon('alert',30)}<span style="flex:1"><b>Als App installieren</b>In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Danach kann die App um 23 Uhr erinnern.</span></div>`;
  if(!('PushManager' in window)||!('Notification' in window)||CFG.vapid.length<40||Notification.permission==='denied')return'';
- if(Notification.permission==='granted'&&lsGet('ek-push')===AUTH.who)return'';
- return `<button class="banner" data-act="push">${icon('alert',30)}<span style="flex:1"><b>23-Uhr-Erinnerung einschalten</b>${AUTH.who==='chef'?'Mitteilung, wenn ein Stand den Abschluss vergisst':'Mitteilung, falls der Abendabschluss fehlt'}</span>${chev}</button>`;
+ if(Notification.permission==='granted')return'';
+ return `<button class="banner" data-act="push">${icon('alert',30)}<span style="flex:1"><b>Mitteilungen einschalten</b>${AUTH.who==='chef'?'Mitteilung, wenn ein Stand den Abschluss vergisst':'Mitteilung, falls der Abendabschluss fehlt'}</span>${chev}</button>`;
+}
+function askPush(){try{if(!LIVE||!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return;if(isIOS&&!isApp())return;if(Notification.permission==='default')window._permP=Notification.requestPermission()}catch(e){}}
+let pushBusy=false;
+async function ensurePush(){
+ if(!LIVE||!AUTH||pushBusy||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||CFG.vapid.length<40)return;
+ pushBusy=true;
+ try{
+  if(window._permP){try{await window._permP}catch(e){}window._permP=null}
+  if(Notification.permission!=='granted')return;
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapid)});
+  const j=sub.toJSON(),mark=AUTH.who+'|'+j.endpoint;
+  if(lsGet('ek-push2')!==mark){await api('/rest/v1/push_subs?on_conflict=endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{endpoint:j.endpoint,st:AUTH.who,sub:j}])});lsSet('ek-push2',mark);lsSet('ek-push',AUTH.who);softRender()}
+ }catch(e){}finally{pushBusy=false}
 }
 async function enablePush(){
  try{
@@ -556,7 +576,7 @@ async function enablePush(){
   let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CFG.vapid)});
   const j=sub.toJSON();
   await api('/rest/v1/push_subs?on_conflict=endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{endpoint:j.endpoint,st:AUTH.who,sub:j}])});
-  lsSet('ek-push',AUTH.who);toast('Erinnerung um 23 Uhr ist an');
+  lsSet('ek-push',AUTH.who);lsSet('ek-push2',AUTH.who+'|'+j.endpoint);toast('Mitteilungen sind an');
  }catch(e){toast('Mitteilungen gehen auf diesem Gerät nicht')}
 }
 async function fn(name,body,auth){
@@ -572,6 +592,14 @@ async function signInChef(pw){
   if(r.status===429)return'rate';if(r.status===400||r.status===401||r.status===422)return'bad';if(!r.ok)return'net';
   const j=await r.json();if(((j.user||{}).app_metadata||{}).stand!=='chef')return'bad';setAuth(j);return'ok';
  }catch(e){return'net'}
+}
+function vInstall(){
+ const share='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+ const add='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+ const st=(n,ic,t,d)=>`<div class="wl"><span class="ico c-sky" style="width:34px;height:34px;flex:none">${ic}</span><span class="t">${n}. ${t}<span>${d}</span></span></div>`;
+ return `<div class="pwpage"><div><img class="brandlogo" src="${LOGO_BIG}" alt="Event Kitchen" style="width:120px;margin:0 auto 14px;display:block"><h3>App installieren</h3><p class="meta" style="margin:0 0 16px;font-size:15px">Nur als installierte App kommen Erinnerungen und Meldungen aufs iPhone.</p>
+ <div class="box" style="text-align:left">${st(1,share,'Teilen antippen','Das Symbol unten in der Safari-Leiste')}${st(2,add,'„Zum Home-Bildschirm“','In der Liste etwas nach unten scrollen')}${st(3,add,'„Hinzufügen“ tippen','Oben rechts')}${st(4,'<b style="font-size:16px">EK</b>','App vom Home-Bildschirm öffnen','Dort anmelden – Mitteilungen erlauben')}</div>
+ <button class="tx" style="margin-top:22px;font-size:15px;color:var(--mute)" data-act="skipinst">Ohne Installation im Browser weiter</button></div></div>`;
 }
 function vChefLogin(){
  const su=!!S.setup;
@@ -590,7 +618,7 @@ async function doChefLogin(pw){
  const r=await signInChef(pw);S.busy=false;
  if(r!=='ok'){S.pinErr=r==='bad'?'Falsches Passwort':r==='rate'?'Zu viele Versuche, bitte kurz warten':'Keine Verbindung';render();return}
  S.pinFor=null;S.setup=false;S.pinErr='';DB=blankDB();SY=newSY();enter('chef');S.loading=true;render();window.scrollTo(0,0);
- const ok=await pull();S.loading=false;persist();render();if(!ok)toast('Daten konnten nicht geladen werden');
+ const ok=await pull();S.loading=false;persist();render();if(!ok)toast('Daten konnten nicht geladen werden');ensurePush();
 }
 const cfv=k=>{const e=app.querySelector(`[data-cf="${k}"]`);return e?e.value:''};
 function bindChef(){
@@ -601,13 +629,14 @@ function bindChef(){
    case'pinclose':S.setup=false;S.pinErr='';break;
    case'csu':S.setup=!S.setup;S.pinErr='';render();break;
    case'ptest':{const j=await notify([AUTH.who],'Test von Event Kitchen','So sehen die Erinnerungen aus.','./','test',1);toast(j&&j.sent?'Test gesendet – kommt gleich':'Kein Gerät für Mitteilungen eingerichtet');break}
-   case'clogin':{if(S.busy)break;const pw=cfv('pw');if(!pw){S.pinErr='Bitte Passwort eingeben';render();break}doChefLogin(pw);break}
+   case'clogin':{if(S.busy)break;const pw=cfv('pw');if(!pw){S.pinErr='Bitte Passwort eingeben';render();break}askPush();doChefLogin(pw);break}
+   case'skipinst':S.skipInst=1;render();break;
    case'csetup':{if(S.busy)break;const tok=cfv('tok').trim().toUpperCase(),pw=cfv('pw'),pw2=cfv('pw2');
     if(!tok){S.pinErr='Bitte Einrichtungscode eingeben';render();break}
     if(pw.length<8){S.pinErr='Passwort mindestens 8 Zeichen';render();break}
     if(pw!==pw2){S.pinErr='Passwörter sind nicht gleich';render();break}
     S.busy=true;render();
-    try{await fn('konto',{action:'setup',token:tok,password:pw});S.busy=false;doChefLogin(pw)}
+    askPush();try{await fn('konto',{action:'setup',token:tok,password:pw});S.busy=false;doChefLogin(pw)}
     catch(e){S.busy=false;S.pinErr=e.code==='code'?'Einrichtungscode stimmt nicht':e.code==='exists'?'Passwort ist schon festgelegt – bitte anmelden':!e.status?'Keine Verbindung':'Fehler: '+e.message;if(e.code==='exists')S.setup=false;render()}
     break}
    case'zset':{const el=app.querySelector(`[data-zpin="${v}"]`),pin=(el&&el.value||'').trim();
@@ -627,11 +656,11 @@ function boot(){
  const c=lsGet(LSK);
  if(LIVE){
   AUTH=lsGet(LSA);if(!(AUTH&&AUTH.who&&AUTH.rt))AUTH=null;
-  if(AUTH&&c&&c.who===AUTH.who&&c.DB){DB=Object.assign(blankDB(),c.DB);SY=Object.assign(newSY(),c.SY||{});if(DB.cfg)applyCfg(DB.cfg)}
+  if(AUTH&&c&&c.who===AUTH.who&&c.DB){DB=Object.assign(blankDB(),c.DB);SY=Object.assign(newSY(),c.SY||{});if(SY.hv!==2){SY.h={};SY.since=EPOCH;SY.hv=2}if(DB.cfg)applyCfg(DB.cfg)}
   if(AUTH){enter(AUTH.who);if(!(c&&c.who===AUTH.who))S.loading=true}
  }else if(c&&c.DB)DB=Object.assign(blankDB(),c.DB);
  render();
- if(LIVE&&AUTH)sync().then(()=>{if(S.loading){S.loading=false;render()}});
+ if(LIVE&&AUTH)sync().then(()=>{if(S.loading){S.loading=false;render()}ensurePush()});
  if(LIVE){
   setInterval(()=>{if(AUTH&&document.visibilityState==='visible')sync()},15000);
   document.addEventListener('visibilitychange',()=>{if(AUTH&&document.visibilityState==='visible')sync()});
@@ -694,6 +723,12 @@ function usage(st){
  const D=rev/8;
  return{from:a.ts,to:b.ts,rev,D,items:WARN.map(([id,n,pr])=>{const used=(ra[id]||0)+(bought[id]||0)-(rb[id]||0),per=used/D*1000,soll=DB.soll[id];return{id,n,used,per,soll,over:per/soll-1,cost:Math.max(0,(per-soll)/1000*D*pr)}})};
 }
+const TMAX=7;
+function tempsOf(st,k){const t=((DB.check[st]||{})[k]||{}).t;return Array.isArray(t)?t:[null,null,null]}
+function tempDays(st){const c=DB.check[st]||{};return Object.keys(c).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(c[k].t)&&c[k].t.some(x=>x!=null)).sort().reverse()}
+const tcell=v=>v==null?'<td>–</td>':`<td style="${v>TMAX?'color:var(--red);font-weight:700':''}">${fmt(v,1)} °</td>`;
+function tempTable(st,n){const ds=tempDays(st).slice(0,n||400);if(!ds.length)return'<p class="meta" style="margin:8px 4px 0">Noch keine Temperaturen eingetragen.</p>';return`<div class="box kz" style="margin-top:8px"><table class="stbl"><tr><th>Tag</th><th>K 1</th><th>K 2</th><th>K 3</th></tr>${ds.map(k=>`<tr><td>${dkLabel(k)}</td>${tempsOf(st,k).map(tcell).join('')}</tr>`).join('')}</table></div>`}
+function vTemp(st){const tk=todayK(),t=tempsOf(st,tk);return`<div class="box tempb"><div class="tgrid">${[0,1,2].map(i=>`<label><span>Kühlschrank ${i+1}</span><input data-ckt="${i}" inputmode="decimal" placeholder="°C" value="${t[i]==null?'':String(t[i]).replace('.',',')}" class="${t[i]!=null&&t[i]>TMAX?'hot':''}"></label>`).join('')}</div>${t.some(v=>v!=null&&v>TMAX)?`<p class="meta" style="color:var(--red);margin:8px 2px 0">Über ${TMAX} °C – bitte Kühlschrank prüfen.</p>`:''}<details style="margin-top:10px"><summary class="meta" style="margin:0;cursor:pointer">Temperaturen der letzten Tage</summary>${tempTable(st,7)}</details></div>`}
 function overItems(st){const u=usage(st);return u?{u,items:u.items.filter(x=>x.over>.1&&x.soll>0)}:null}
 function reachDays(st){const r=reach(st)[0];if(!r)return null;let e=r.e,d=0;const now=new Date();for(let i=0;i<40&&e>0;i++){const dr=DAYREV[st][(now.getDay()+i)%7];if(dr<=0){d++;continue}if(e>=dr){e-=dr;d++}else{d+=e/dr;e=0}}return{id:r.id,n:r.n,d:Math.round(d*10)/10}}
 function statusShort(x){return x.k==='w'?'Freigeben':x.k==='ok'?'Liste offen':/^Eingekauft/.test(x.t)?'Eingekauft':'–'}
@@ -726,6 +761,7 @@ function vStart(){
  <div class="acts" style="margin-top:22px"><button class="act" data-act="pick" data-v="chef">${icon('chef',30)}<span class="at"><b>Chef-Zugang</b><span>Freigaben, Warnungen, Kennzahlen</span></span><span class="rt2">${chev}</span></button></div>
  <p class="note">${LIVE?'Mit dem Code eures Stands anmelden. Alle Handys eines Stands sehen dieselben Daten.':'Testmodus: noch nicht mit der Datenbank verbunden. Eingaben bleiben auf diesem Gerät, jeder 4-stellige Code geht.'}</p></div></div>`;
 }
+function pinUpdate(){const p=app.querySelector('.pins');if(!p){render();return}p.classList.remove('shake');p.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('f',i<S.pin.length));const b=app.querySelector('.pad .tx');if(b){b.dataset.act=S.pin.length?'key':'pinclose';b.textContent=S.pin.length?'Löschen':'Abbrechen'}}
 const pinLen=()=>LIVE&&S.pinFor==='chef'?6:4;
 function vPin(){
  const who=S.pinFor==='chef'?'Chef-Zugang':SN[S.pinFor].n;
@@ -769,7 +805,7 @@ function vHeute(){
  return `<div class="wrap"><div class="hero"><h2>Heute</h2><p>${WDL[now.getDay()]}, ${now.getDate()}. ${MON[now.getMonth()]}${open?'':' · geschlossen'}</p></div>
  <div class="widgets">${w('Abschluss',ab?'Erledigt':open?'Offen':'–',ab?'ok':open&&late?'e':'')}${w('Tagesablauf',ckDone+' / '+ckAll,ckDone===ckAll?'ok':'')}${w('Ziel heute',goal?eur(goal):'–')}</div>
  ${open&&!ab&&late?`<button class="banner ${h>=22?'red':''}" data-act="tab" data-v="abend">${icon('moon',30)}<span style="flex:1"><b>Abendabschluss fehlt</b>Umsatz und Stunden bis 23 Uhr eintragen</span>${chev}</button>`:''}
- ${(()=>{const o=overItems(st);if(!o||!o.items.length)return'';return`<div class="alert" style="margin-top:14px">${icon('alert',30,'var(--em2)')}<div><b>Zu viel verbraucht seit dem vorletzten Zählen</b>${o.items.map(x=>`<span><b style="display:inline;font-size:13px">${esc(x.n)}: ${fmt(x.per,0)} g statt ${fmt(x.soll,0)} g pro Dinnele.</b> ${esc(TIPS[x.id]||'')}</span>`).join('')}</div></div>`})()}
+ ${(()=>{const o=overItems(st);if(!o||!o.items.length)return'';return`<div class="alert" style="margin-top:14px">${icon('alert',30,'var(--em2)')}<div><b>Zu viel verbraucht</b>${o.items.map(x=>`<span>${esc(x.n)}: ${fmt(x.per,0)} g statt ${fmt(x.soll,0)} g pro Dinnele (+${fmt(x.over*100,0)} %)</span>`).join('')}</div></div>`})()}
  ${pushRow()}
  ${notes.length?`<div class="grp"><span>Pinnwand</span></div><div class="acts">${notes.map(n=>`<button class="act" data-act="seen">${icon('note',30)}<span class="at"><b class="note-t">${esc(n.text)}</b><span>Mathis · ${when(n.ts)}</span></span><span class="rt2">${n.ts>seen?'<span class="tag e">Neu</span>':''}</span></button>`).join('')}</div>`:''}
  <div class="grp"><span>Aufgaben</span></div>
@@ -780,7 +816,7 @@ function vHeute(){
  ${row('entsorgt','trash','Entsorgt',wasteToday?wasteToday+' Eintrag'+(wasteToday>1?'e':'')+' heute':'Heute nichts eingetragen')}
  ${row('abend','moon','Abendabschluss','Umsatz und Stunden',`<span class="tag ${ab?'ok':open?'w':'n'}">${ab?'Erledigt':open?'Offen':'–'}</span>`)}
  </div>
- ${order.map(g=>`<div class="grp"><span>${CHECK[g].n}</span><span>${CHECK[g].items.filter((_,i)=>ck[g+i]).length} von ${CHECK[g].items.length}</span></div><div class="acts">${chk(g)}</div>${g==='auf'?`<label class="fld" style="margin:8px 0 0"><span>Kühlschrank-Temperaturen °C</span><input data-ckt="1" inputmode="decimal" placeholder="z. B. 3 / 5 / 4" value="${esc(ck.temp||'')}"></label>`:''}`).join('')}
+ ${order.map(g=>`<div class="grp"><span>${CHECK[g].n}</span><span>${CHECK[g].items.filter((_,i)=>ck[g+i]).length} von ${CHECK[g].items.length}</span></div><div class="acts">${chk(g)}</div>${g==='auf'?vTemp(st):''}`).join('')}
  <div class="grp"><span>${CHECK.woche.n}</span><span>${wDone} von ${CHECK.woche.items.length} · bis Sonntag</span></div><div class="acts">${chk('woche')}</div>
  ${days.length?`<div class="grp"><span>Saison ${esc(s.n)}</span></div><div class="box">
  <div class="stat"><span>Umsatz bisher</span><b>${eur(tot)}</b></div>
@@ -941,6 +977,7 @@ function vOverview(){
   if(x.k==='w'&&c)todo.push({ic:'cart',t:`${s.n}: Einkaufsliste freigeben`,d:'Gezählt '+when(c.ts),act:'open',v:s.id});
   if(l&&l.status==='freigegeben'&&Date.now()-l.ts>18*36e5)todo.push({ic:'cart',t:`${s.n}: Einkauf noch nicht erledigt`,d:'Freigegeben '+when(l.ts),act:'open',v:s.id});
   if(c&&c.reach&&!(l&&l.ts>c.ts&&l.status==='erledigt')){const rest=c.reach.d-(Date.now()-c.ts)/864e5;if(rest<1.5)todo.push({ic:'alert',t:`${s.n}: ${c.reach.n} reicht nur noch ca. ${fmt(Math.max(0,rest),1)} Tage`,d:'Einkauf planen',act:'open',v:s.id})}
+  {const tt=tempsOf(s.id,tk),hot=tt.map((v,i)=>v!=null&&v>TMAX?'K'+(i+1)+' '+fmt(v,1)+' °C':null).filter(Boolean);if(hot.length)todo.push({ic:'alert',t:`${s.n}: Kühlschrank zu warm`,d:hot.join(', ')+' – heute gemessen',act:'ss',v:s.id})}
   if(openToday(s.id)&&h>=18&&!abDone(s.id,tk))todo.push({ic:'moon',t:`${s.n}: Abendabschluss offen`,d:h>=23?'Erinnerung ist rausgegangen':'Erinnerung geht um 23 Uhr raus',act:'asstand',v:s.id})});
  const warn=STANDS.map(s=>({s,o:overItems(s.id)})).filter(w=>w.o&&w.o.items.length);
  const yd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),yk=dk(yd);
@@ -952,8 +989,8 @@ function vOverview(){
  <div class="widgets">${w('Umsatz gestern',yTot?eur(yTot):'–')}${w('Zu erledigen',String(todo.length),todo.length?'e':'ok')}${w('Verbrauch',warn.length?warn.length+' zu hoch':'im Soll',warn.length?'e':'ok')}</div>
  ${todo.length?`<div class="grp"><span>Zu erledigen</span></div><div class="acts">${todo.map(x=>`<button class="act" data-act="${x.act}" data-v="${x.v}">${icon(x.ic,30)}<span class="at"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></span><span class="rt2">${chev}</span></button>`).join('')}</div>`:''}
  ${warn.length?`<div class="grp"><span>Verbrauch zu hoch</span><span>pro Dinnele</span></div>${warn.map(({s,o})=>{const tot=o.items.reduce((a,x)=>a+x.cost,0);return`<div class="box wv"><div class="wvh">${icon(s.id,30)}<span class="t"><b>${s.n}</b><span>${when(o.u.from).slice(3,10)}–${when(o.u.to).slice(3,10)} · ≈ ${eur(tot)} Mehrkosten</span></span></div>
- ${o.items.map(x=>`<div class="wvr"><div class="wvl"><b>${esc(x.n)}</b><span>${fmt(x.per,0)} g statt ${fmt(x.soll,0)} g</span><span class="tag e">+${fmt(x.over*100,0)} %</span></div><p class="wvt"><b>Tipp:</b> ${esc(TIPS[x.id]||'')}</p></div>`).join('')}
- <button class="btn ghost wvb" data-act="warnsend" data-v="${s.id}">Hinweis an ${s.n} senden</button></div>`}).join('')}<p class="meta">Weggeworfene Ware im Bereich „Entsorgt“ eintragen lassen, sonst zählt sie als Verbrauch.</p>`:''}
+ ${o.items.map(x=>`<div class="wvr"><div class="wvl"><b>${esc(x.n)}</b><span>${fmt(x.per,0)} g statt ${fmt(x.soll,0)} g</span><span class="tag e">+${fmt(x.over*100,0)} %</span></div></div>`).join('')}
+ <button class="btn ghost wvb" data-act="warnsend" data-v="${s.id}">Hinweis an ${s.n} senden</button></div>`}).join('')}`:''}
  <div class="grp"><span>Stände</span><span>antippen für Bestand und Einkauf</span></div>
  <div class="acts">${STANDS.map(s=>{const x=status(s.id),ld=lastDay(s.id),d=ld&&DB.days[s.id][ld],c=DB.counts[s.id];return`<button class="act" data-act="open" data-v="${s.id}">${icon(s.id,30)}<span class="at"><b>${s.n}</b><span>${d?dkLabel(ld)+' '+eur(daySum(d)):'Noch kein Umsatz'}${c?' · gezählt '+when(c.ts).slice(0,10):''}</span></span><span class="rt2"><span class="tag ${x.k}">${statusShort(x)}</span>${chev}</span></button>`}).join('')}</div>
  <div class="chips" style="margin:10px 0 0">${STANDS.map(s=>`<button class="chip" data-act="asstand" data-v="${s.id}">${s.n} öffnen</button>`).join('')}</div>
@@ -1150,6 +1187,7 @@ function statOne(st,from){
  <div class="grp"><span>Tage</span><span>neueste zuerst</span></div>
  <div class="box kz"><table class="stbl"><tr><th>Tag</th><th>Umsatz</th>${r.split?'<th>Bar</th><th>Karte</th>':''}<th>Std.</th></tr>${r.days.slice().reverse().map(([k,d])=>{const hs=(d.hours||[]).reduce((a,h)=>a+(+h.h||0),0);return`<tr><td>${dkLabel(k)}</td><td><b>${eur(daySum(d))}</b></td>${r.split?`<td>${d.sum==null?eur(d.bar||0):'–'}</td><td>${d.sum==null?eur((+d.karte||0)+(+d.gut||0)):'–'}</td>`:''}<td>${hs?fmt(hs,1):'–'}</td></tr>`}).join('')}</table></div>
  ${u?`<div class="grp"><span>Verbrauch pro Dinnele</span><span>${when(u.from).slice(3,10)}–${when(u.to).slice(3,10)}</span></div><div class="box kz"><table class="stbl"><tr><th></th><th>Ist</th><th>Soll</th><th>Mehrkosten</th></tr>${u.items.map(x=>`<tr><td>${icon(x.id,26)} ${esc(x.n)}</td><td style="color:${x.over>.1?'var(--em)':'var(--ink)'}">${fmt(x.per,0)} g</td><td>${fmt(x.soll,0)} g</td><td>${x.cost>0?eur(x.cost):'–'}</td></tr>`).join('')}</table></div>`:''}
+ <div class="grp"><span>Kühlschränke</span><span>rot = über ${TMAX} °C</span></div>${tempTable(st)}
  <p class="meta">Karte enthält Gutscheine. Stunden ohne Mathis und Flo.</p>`;
 }
 
@@ -1199,7 +1237,7 @@ function vBedarf(){
 function render(){
  const y=window.scrollY;let h='';
  if(S.role&&S.loading){app.innerHTML=`<div class="loadsc"><img class="brandlogo" src="${LOGO_BIG}" alt="Event Kitchen"><span>Daten werden geladen …</span></div>`;return}
- if(!S.role){h=LIVE&&S.pinFor==='chef'?vChefLogin():vStart()+(S.pinFor?vPin():'')}
+ if(!S.role){h=LIVE&&isIOS&&!isApp()&&!S.skipInst?vInstall():LIVE&&S.pinFor==='chef'?vChefLogin():vStart()+(S.pinFor?vPin():'')}
  else if(S.role==='stand'){
   const s=SN[S.st],l=DB.lists[S.st],badge=l&&l.status==='freigegeben'?l.lines.filter(x=>!x.done).length:0;
   const sub={heute:'Event Kitchen',zaehlen:'Bestand zählen',vorbereiten:'Vorbereiten',entsorgt:'Entsorgt',einkauf:'Einkauf',abend:'Abendabschluss'}[S.tab]||'';
@@ -1226,8 +1264,8 @@ app.addEventListener('click',ev=>{
   case'pick':S.pinFor=v;S.pin='';S.pinErr='';render();break;
   case'push':enablePush();break;
   case'pinclose':S.pinFor=null;S.pin='';render();break;
-  case'key':{if(S.busy)break;buzz();const L=pinLen();S.pinErr='';if(v==='⌫')S.pin=S.pin.slice(0,-1);else if(S.pin.length<L)S.pin+=v;if(S.pin.length===L){doLogin(S.pinFor,S.pin);break}render();break}
-  case'warnsend':{const o=overItems(v);if(!o||!o.items.length)break;const txt='Bitte auf die Mengen achten: '+o.items.map(x=>x.n+' '+fmt(x.per,0)+' g statt '+fmt(x.soll,0)+' g pro Dinnele. '+(TIPS[x.id]||'')).join(' ');DB.notes.push({id:Date.now().toString(36),to:v,text:txt,ts:Date.now()});save();notify([v],'Hinweis vom Chef: Verbrauch',txt.slice(0,180),'./','warn-'+v);toast('Hinweis an '+SN[v].n+' geschickt');break}
+  case'key':{if(S.busy)break;buzz();const L=pinLen();S.pinErr='';if(v==='⌫')S.pin=S.pin.slice(0,-1);else if(S.pin.length<L)S.pin+=v;if(S.pin.length===L){askPush();doLogin(S.pinFor,S.pin);break}pinUpdate();break}
+  case'warnsend':{const o=overItems(v);if(!o||!o.items.length)break;const txt='Zu viel verbraucht: '+o.items.map(x=>x.n+' '+fmt(x.per,0)+' g statt '+fmt(x.soll,0)+' g pro Dinnele (+'+fmt(x.over*100,0)+' %)').join(', ');DB.notes.push({id:Date.now().toString(36),to:v,text:txt,ts:Date.now()});save();notify([v],'Hinweis vom Chef: Verbrauch',txt.slice(0,180),'./','warn-'+v);toast('Hinweis an '+SN[v].n+' geschickt');break}
   case'asstand':Object.assign(S,{role:'stand',st:v,tab:'heute',asChef:1,draft:{},sent:false,miss:false,pp:null,ab:null,abSent:false,ledit:false,ladd:false});render();window.scrollTo(0,0);break;
   case'tochef':Object.assign(S,{role:'chef',st:null,tab:'uebersicht',asChef:0,detail:null,draft:{},ab:null,abSent:false,pp:null,ledit:false,ladd:false});render();window.scrollTo(0,0);break;
   case'logout':doLogout();break;
@@ -1273,7 +1311,7 @@ app.addEventListener('click',ev=>{
   case'absend':{const B=S.ab,sum=abSum(B),ppl=Object.keys(B.people);if(!(sum>0&&ppl.length&&ppl.every(n=>B.people[n].b&&B.people[n].e))){toast('Umsatz und mindestens eine Person fehlen');break}
    DB.days[S.st]=DB.days[S.st]||{};DB.days[S.st][todayK()]={bar:numd(B.bar)||0,karte:numd(B.karte)||0,gut:numd(B.gut)||0,hours:ppl.map(n=>({name:n,...B.people[n],h:hoursOf(B.people[n].b,B.people[n].e,B.people[n].pa)})),ts:Date.now()};save();S.ab=null;S.abSent=true;render();window.scrollTo(0,0);confetti();break}
   case'abedit':S.abSent=false;S.ab=initAB();render();break;
-  case'ss':S.ss=v;render();window.scrollTo(0,0);break;
+  case'ss':S.ss=v;S.tab='stat';render();window.scrollTo(0,0);break;
   case'sp':S.sp=v;render();break;
   case'kper':S.kper=+v;render();break;
   case'open':S.ledit=false;S.ladd=false;S.detail=v;render();window.scrollTo(0,0);break;
@@ -1313,7 +1351,7 @@ app.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.phave){render()}
  if(t.dataset.pt){const[n,k]=t.dataset.pt.split('|');if(S.ab.people[n]){S.ab.people[n][k]=t.value;render()}}
  if(t.dataset.prepc){const v=numd(t.value);if(v>0){DB.prepc=Object.assign({},DB.prepc,{[t.dataset.prepc]:v});save();toast('Gespeichert')}}
- if(t.dataset.ckt){const tk=todayK();DB.check[S.st]=DB.check[S.st]||{};const d=DB.check[S.st][tk]=DB.check[S.st][tk]||{};d.temp=t.value.trim();save();toast('Temperaturen gespeichert');return}
+ if(t.dataset.ckt!==undefined){const tk=todayK();DB.check[S.st]=DB.check[S.st]||{};const d=DB.check[S.st][tk]=DB.check[S.st][tk]||{};const a=Array.isArray(d.t)?d.t.slice():[null,null,null];const v=t.value.trim()===''?null:numd(t.value);a[+t.dataset.ckt]=v===null||isNaN(v)?null:v;d.t=a;if(a.every(x=>x!=null))d.auf0=true;t.classList.toggle('hot',a[+t.dataset.ckt]!=null&&a[+t.dataset.ckt]>TMAX);save();setTimeout(()=>{const e=document.activeElement;if(!(e&&e.dataset&&e.dataset.ckt!==undefined))render()},80);return}
  if(t.dataset.soll){const v=numd(t.value);if(v>0){DB.soll[t.dataset.soll]=v;save();toast('Soll-Wert gespeichert')}}
 });
 boot();
