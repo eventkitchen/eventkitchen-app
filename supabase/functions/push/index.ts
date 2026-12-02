@@ -1,12 +1,12 @@
 // Event Kitchen: Mitteilung an Stand-Geräte bzw. den Chef senden (aus der App heraus).
-// Chef darf an alle senden, ein Stand nur an den Chef und an die eigenen Geräte.
+// Chef darf an alle senden, ein Stand/Event nur an den Chef und an die eigenen Geräte. Mitarbeiter-Zugänge senden nichts.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const ROLES = ["lev", "man", "lin", "chef"];
+const isRole = (s: unknown) => typeof s === "string" && /^(chef|lev|man|lin|ev\d{4})$/.test(s);
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -23,10 +23,10 @@ Deno.serve(async (req) => {
     const { data: ud, error: ue } = await admin.auth.getUser(jwt);
     if (ue || !ud?.user) return json({ error: "auth" }, 401);
     const me = ud.user.app_metadata?.stand as string;
-    if (!ROLES.includes(me)) return json({ error: "forbidden" }, 403);
+    if (!isRole(me)) return json({ error: "forbidden" }, 403);
 
     const b = await req.json();
-    let to: string[] = Array.isArray(b.to) ? b.to.filter((x: string) => ROLES.includes(x)) : [];
+    let to: string[] = Array.isArray(b.to) ? b.to.filter((x: string) => isRole(x)) : [];
     if (me !== "chef") to = to.filter((x) => x === "chef" || x === me);
     if (!to.length) return json({ sent: 0 });
 

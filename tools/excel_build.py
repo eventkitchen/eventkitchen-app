@@ -7,7 +7,11 @@ Aufruf:
 
 daten.json:
   {"days": {"lev": {...}, "man": {...}, "lin": {...}},   # kv-Dokumente days:<stand>
-   "cfg":  {"plan": {...}, "emp": [...], "empType": {...}}}  # kv-Dokument cfg
+   "cfg":  {"plan": {...}, "emp": [...], "empType": {...}},  # kv-Dokument cfg
+   "team": {"list": [{"id": "ma01", "n": "Name", "st": "lev", "art": "Minijob"}]},   # optional, kv-Dokument team
+   "zeit": {"ma01": {"e": {"2026-12-01": {"st": "lev", "b": "10:00", "e": "20:30", "pa": 30}}}},  # optional, selbst eingetragene Stunden
+   "events": {"list": [...]}}   # optional, kv-Dokument events (Namen der Events)
+Selbst eingetragene Stunden (zeit) haben Vorrang vor dem Abendabschluss des Stands.
 Gibt einen kurzen JSON-Bericht aus.
 """
 import json, sys, datetime as dt
@@ -146,7 +150,7 @@ def build_umsatz(days, plan, year, path, rep):
     wb.save(path)
 
 
-def build_stunden(days, plan, cfg, year, path, rep):
+def build_stunden(days, plan, cfg, year, path, rep, team=None, zeit=None, events=None):
     starts = [d(p["from"]) for p in plan.values() if p.get("from")]
     a = (min(starts) - dt.timedelta(days=1)) if starts else dt.date(year, 11, 18)
     b = dt.date(year, 12, 31)
@@ -165,11 +169,40 @@ def build_stunden(days, plan, cfg, year, path, rep):
                     slot[1].append(sname)
                 else:
                     per[n][k] = (h, [sname])
+    # Team aus der App: Beschäftigungsart, neue Mitarbeiter, selbst eingetragene Stunden
+    tlist = [m for m in ((team or {}).get("list") or []) if isinstance(m, dict) and m.get("n")]
+    tby = {m.get("id"): m for m in tlist}
+    sname_of = dict(STANDS)
+    for e in ((events or {}).get("list") or []):
+        if isinstance(e, dict) and e.get("id") and e.get("n"):
+            sname_of.setdefault(e["id"], e["n"])
+    for mid, z in (zeit or {}).items():
+        n = ((tby.get(mid) or {}).get("n") or mid).strip()
+        for k, x in (((z or {}).get("e")) or {}).items():
+            if not isinstance(x, dict) or not x.get("b") or not x.get("e"):
+                continue
+            try:
+                dk = d(k)
+            except ValueError:
+                continue
+            if not (a <= dk <= b):
+                continue
+            if n not in names:
+                names.append(n)
+            per.setdefault(n, {})[k] = ({"b": x["b"], "e": x["e"], "pa": x.get("pa") or 0},
+                                        [sname_of.get(x.get("st"), x.get("st") or "") + " (selbst)"])
+            rep["selbst"] = rep.get("selbst", 0) + 1
+    for m in tlist:
+        if not m.get("del") and m.get("art") != "Inhaber" and m.get("st") in dict(STANDS) and m["n"] not in names:
+            names.append(m["n"])
     plan_h = cfg.get("planHours") or {}  # vorab geplante Zeiten: {name: {datum: {b, e, pa}}}
     for n in plan_h:
         if n not in names:
             names.append(n)
-    types = cfg.get("empType") or {}
+    types = dict(cfg.get("empType") or {})
+    for m in tlist:
+        if m.get("art"):
+            types[m["n"]] = m["art"]
     wb = openpyxl.Workbook()
     ov = wb.active
     ov.title = "Übersicht"
@@ -237,7 +270,7 @@ def main():
     year = max(years) if years else dt.date.today().year
     rep = {"umsatz_tage": 0, "stunden_eintraege": 0}
     build_umsatz(days, plan, year, up, rep)
-    build_stunden(days, plan, cfg, year, sp, rep)
+    build_stunden(days, plan, cfg, year, sp, rep, data.get("team"), data.get("zeit"), data.get("events"))
     print(json.dumps(rep, ensure_ascii=False))
 
 

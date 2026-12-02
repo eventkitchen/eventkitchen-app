@@ -7,7 +7,7 @@ import webpush from "npm:web-push@3.6.7";
 const BASE = Deno.env.get("SUPABASE_URL")!;
 const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: SRK, Authorization: `Bearer ${SRK}`, "Content-Type": "application/json" };
-const NAMES: Record<string, string> = { lev: "Leverkusen", man: "Mannheim", lin: "Lindau" };
+const MARKETS: Record<string, string> = { lev: "Leverkusen", man: "Mannheim", lin: "Lindau" };
 const WOCHE = ["Kühlschränke putzen", "Teigmaschine putzen", "Regale ordnen"];
 
 async function q(path: string, init: RequestInit = {}) {
@@ -41,10 +41,20 @@ Deno.serve(async (req) => {
 
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
   const weekday = new Date(today + "T12:00:00Z").getUTCDay();
-  const keys = ["cfg", ...Object.keys(NAMES).flatMap((s) => [`days:${s}`, `counts:${s}`, `lists:${s}`, `check:${s}`])];
+  // Märkte und Events: Grundliste + Einträge aus dem Dokument "events" (Daten dort haben Vorrang vor cfg.plan)
+  const head = (await q(`kv?select=k,v&k=in.(cfg,events)`)) as { k: string; v: any }[];
+  const cfgDoc = head.find((x) => x.k === "cfg")?.v || {};
+  const evList: any[] = Array.isArray(head.find((x) => x.k === "events")?.v?.list) ? head.find((x) => x.k === "events")!.v.list : [];
+  const NAMES: Record<string, string> = { ...MARKETS };
+  const plan: Record<string, any> = { ...(cfgDoc.plan || {}) };
+  for (const e of evList) {
+    if (!e || !/^(lev|man|lin|ev\d{4})$/.test(e.id || "")) continue;
+    if (!MARKETS[e.id]) NAMES[e.id] = String(e.n || "Event");
+    if (e.from) plan[e.id] = { from: e.from, to: e.to || e.from, closed: e.closed || [], off: e.off || [] };
+  }
+  const keys = Object.keys(NAMES).flatMap((s) => [`days:${s}`, `counts:${s}`, `lists:${s}`, `check:${s}`]);
   const rows = (await q(`kv?select=k,v&k=in.(${keys.join(",")})`)) as { k: string; v: any }[];
   const doc = (k: string) => rows.find((x) => x.k === k)?.v;
-  const plan = (doc("cfg") || {}).plan || {};
   const isOpenPeriod = (st: string) => { const p = plan[st]; return p && today >= p.from && today <= p.to; };
   const isOpenToday = (st: string) => {
     const p = plan[st];
