@@ -145,6 +145,8 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .person input[type=time]{width:100%;height:40px;border:0;border-radius:9px;background:var(--soft);font-size:17px;font-weight:500;text-align:center;padding:0 6px;margin-top:3px}
 .person .chips{margin-left:0}
 .hrs{font-size:17px;font-weight:600}
+.lgh{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;padding:16px 0 6px;border-bottom:.5px solid var(--sep)}.box>.lgh:first-child{padding-top:10px}
+tr.lgh td{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;padding:16px 4px 6px}
 .seg.scr{display:flex;overflow-x:auto;scrollbar-width:none}.seg.scr::-webkit-scrollbar{display:none}.seg.scr button{flex:0 0 auto;padding:0 12px}
 .mz{padding:2px 14px 14px}
 .mz .fld{margin:12px 0}
@@ -741,10 +743,22 @@ function needMap(st,rev){
  }
  return{need,skip};
 }
+/* Einkaufsliste in der Reihenfolge des Laufwegs im Laden */
+const WALK=[
+ ['Hygiene & Verpackung',['handschuhe','desinfektion','handseife','spuelmittel','lappen','schwaemme','draht','zewa','teller','servietten','alufolie','frischebeutel','muell','anzuender']],
+ ['Gemüse',['kartoffeln','zwiebeln','zucchini','karotten','tomaten','knoblauch']],
+ ['Mehl, Gewürze & Co.',['rollmehl','semola','griess','mehl','salz','pfeffer','dill','petersilie','trennfett']],
+ ['Kühlung',['schmand','vegan','speck','kaese','hefe']]];
+const WPOS={};WALK.forEach(([,ids],g)=>ids.forEach((id,i)=>WPOS[id]=g*100+i));
+const wpos=id=>WPOS[id]!=null?WPOS[id]:900+ART.findIndex(a=>a.id===id);
+const wgrp=id=>{const p=wpos(id);return p<900?Math.floor(p/100):WALK.length};
+const wgName=g=>WALK[g]?WALK[g][0]:'Sonstiges';
+function walkRows(lines,row,hdr){const ix=lines.map((_,i)=>i).sort((a,b)=>wpos(lines[a].a)-wpos(lines[b].a)||a-b);let g=-1,out='';for(const i of ix){const gg=wgrp(lines[i].a);if(gg!==g){g=gg;out+=hdr(gg)}out+=row(lines[i],i)}return out}
+const lgh=g=>`<div class="lgh">${esc(wgName(g))}</div>`;
 function linesFor(need,store,last){
  const out=[];
  for(const a of ART){if(!(need[a.id]>0)||!a.buy)continue;const opts=a.buy[store]||a.buy.metro;packs(need[a.id],opts,!last,a.fresh).forEach(x=>out.push({a:a.id,...x,done:false}))}
- return out;
+ return out.sort((x,y)=>wpos(x.a)-wpos(y.a));
 }
 const lineCost=ls=>ls.reduce((s,x)=>s+(x.p!=null?x.n*x.p:0),0);
 const lineSave=ls=>ls.reduce((s,x)=>s+(x.p!=null&&x.base!=null?x.n*(x.base-x.p):0),0);
@@ -1028,7 +1042,7 @@ function listBox(l,tick){
  const E=S.ledit,n=l.lines.filter(x=>x.done).length;
  const pick=E&&S.ladd?`<div class="grp"><span>Artikel hinzufügen</span><span>${STORES[l.store]}</span></div><div class="artgrid">${ART.filter(a=>a.buy&&!a.noOrder).map(a=>{const o=(a.buy[l.store]||a.buy.metro)[0];return `<button class="ab" data-act="lpick" data-v="${a.id}">${icon(a.id,36)}${esc(a.n)}<span class="meta" style="font-size:11.5px">${esc(o.l)}</span></button>`}).join('')}</div>`:'';
  return `<div class="ltools"><span class="meta">${E?'Menge mit + / − oder Zahl antippen':tick?n+' von '+l.lines.length+' im Wagen':l.lines.length+' Artikel'}</span><button class="tx" data-act="ledit">${E?'Fertig':'Bearbeiten'}</button></div>
- <div class="box">${l.lines.map((x,i)=>lineHTML(x,i,tick&&!E,true,E)).join('')}${E?`<button class="addrow" data-act="ladd"><span class="plusc">+</span>Artikel hinzufügen</button>`:''}</div>${pick}`;
+ <div class="box">${walkRows(l.lines,(x,i)=>lineHTML(x,i,tick&&!E,true,E),lgh)}${E?`<button class="addrow" data-act="ladd"><span class="plusc">+</span>Artikel hinzufügen</button>`:''}</div>${pick}`;
 }
 function vShop(){
  const l=DB.lists[S.st],st=status(S.st);
@@ -1122,7 +1136,7 @@ function vApprove(){
  const ph=DB.photos[st];
  if(x.k!=='w'&&l&&!S.ed[st]?.force){
   return top(s.n,'Einkaufsliste',back)+`<main><div class="wrap"><div class="hero"><h2>${l.status==='erledigt'?'Eingekauft':'Freigegeben'}</h2><p>${when(l.ts)} · ${STORES[l.store]} · für ca. ${eur(l.rev)} Umsatz</p></div>
-  ${l.status==='freigegeben'?listBox(l,false)+`<p class="meta" style="margin:0 4px 14px">Ungefähr ${eur(lineCost(l.lines))} netto. Änderungen sieht der Stand sofort.</p>`:`<div class="box">${l.lines.map((y,i)=>lineHTML(y,i,false,true)).join('')}</div>`}
+  ${l.status==='freigegeben'?listBox(l,false)+`<p class="meta" style="margin:0 4px 14px">Ungefähr ${eur(lineCost(l.lines))} netto. Änderungen sieht der Stand sofort.</p>`:`<div class="box">${walkRows(l.lines,(y,i)=>lineHTML(y,i,false,true),lgh)}</div>`}
   <button class="btn ghost" data-act="renew">Neue Liste aus Bestand ${when(c.ts)}</button></div></main>`;
  }
  const e=edFor(st),cost=lineCost(e.lines),sv=lineSave(e.lines),rsp=rawStock(c.items,st).pn,extra=e.lines.reduce((s2,y)=>{if(!y.man&&y.n>y.orig&&y.p!=null){const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);return s2+y.n*y.p-y.orig*tierP(o,y.orig)}return s2},0);
@@ -1134,9 +1148,9 @@ function vApprove(){
  <div class="chips" style="margin-top:-4px">${[5000,8000,12000,15000,20000].map(v=>`<button class="chip ${e.rev===v?'on':''}" data-act="rev" data-v="${v}">${fmt(v/1000)} T€</button>`).join('')}</div>
  <button class="toggle ${e.last?'on':''}" data-act="last"><i></i><span><b>Letzter Einkauf vor Event-Ende</b><span>${e.last?'Nur was gebraucht wird, keine Staffel-Aufrundung':'Metro-Staffelpreise werden mitgenommen'}</span></span></button>
  <p class="meta">≈ ${fmt(e.rev/8,0)} Dinnele + 15 % Puffer, ganze Packungen. Mehl da: ${esc(c.items.mehl===undefined?'–':qty(c.items.mehl,A.mehl))} (bestellen Mathis &amp; Flo).</p>
- <div class="box"><table class="tbl">${e.lines.length?e.lines.map((y,i)=>{const a=A[y.a],have=c.items[y.a],pn=rsp[y.a];const daT=(a.pool?'Semola '+(typeof c.items.semola==='number'?fmt(c.items.semola)+' kg':'–')+' + Grieß '+(typeof c.items.griess==='number'?fmt(c.items.griess)+' kg':'–'):(have===undefined?'–':qty(have,a)))+(pn?' + '+pn.join(', '):'');
+ <div class="box"><table class="tbl">${e.lines.length?walkRows(e.lines,(y,i)=>{const a=A[y.a],have=c.items[y.a],pn=rsp[y.a];const daT=(a.pool?'Semola '+(typeof c.items.semola==='number'?fmt(c.items.semola)+' kg':'–')+' + Grieß '+(typeof c.items.griess==='number'?fmt(c.items.griess)+' kg':'–'):(have===undefined?'–':qty(have,a)))+(pn?' + '+pn.join(', '):'');
   const staffel=!y.man&&y.n>y.orig&&y.p!=null?`<span class="tag s" style="margin-top:5px">Für Staffelpreis aufgerundet: ${y.orig} → ${y.n} · je ${eur2(y.p)} statt ${eur2(y.base)}</span>`:(y.p!=null&&y.base!=null&&y.p<y.base?`<span class="tag s" style="margin-top:5px">Staffelpreis ${eur2(y.p)}</span>`:'');
-  return `<tr><td style="width:46px">${icon(y.a,30)}</td><td class="n"><b>${esc(a.n)}</b><span>${esc(y.l)}${y.p!=null?' · à '+eur2(y.p):''}</span><span>da: ${esc(daT)}</span>${staffel}</td><td><div class="mini"><button data-act="ln" data-v="${i}" data-d="-1" aria-label="weniger">−</button><input class="qn" inputmode="numeric" pattern="[0-9]*" data-lnn="${i}" value="${y.n}" aria-label="Menge"><button data-act="ln" data-v="${i}" data-d="1" aria-label="mehr">+</button></div></td></tr>`}).join(''):'<tr><td class="meta">Alles reicht – nichts zu kaufen.</td></tr>'}</table></div>
+  return `<tr><td style="width:46px">${icon(y.a,30)}</td><td class="n"><b>${esc(a.n)}</b><span>${esc(y.l)}${y.p!=null?' · à '+eur2(y.p):''}</span><span>da: ${esc(daT)}</span>${staffel}</td><td><div class="mini"><button data-act="ln" data-v="${i}" data-d="-1" aria-label="weniger">−</button><input class="qn" inputmode="numeric" pattern="[0-9]*" data-lnn="${i}" value="${y.n}" aria-label="Menge"><button data-act="ln" data-v="${i}" data-d="1" aria-label="mehr">+</button></div></td></tr>`},g=>`<tr class="lgh"><td colspan="3">${esc(wgName(g))}</td></tr>`):'<tr><td class="meta">Alles reicht – nichts zu kaufen.</td></tr>'}</table></div>
  <div class="total"><span style="font-weight:800">${STORES[e.store]} ≈ netto</span><b>${eur(cost)}</b></div>
  <p class="meta">${extra>0?'Für Staffelpreise aufgerundet: heute '+eur(extra)+' mehr, die Ware bleibt auf Lager und ist pro Stück billiger (zusammen '+eur(sv)+' unter Einzelpreis). ':sv>0?'Staffelpreise sparen '+eur(sv)+'. ':''}Frischware wird nur aufgerundet, wenn es höchstens 50 % mehr ist. Preise ohne Gewähr, Stand 02.12.</p>
  ${e.skip.length?`<details class="box" style="padding:12px 14px"><summary style="font-weight:800;cursor:pointer">Nicht nötig (${e.skip.length})</summary>${e.skip.map(z=>`<div class="wl">${icon(z.a.id,28)}<span class="t">${esc(z.a.n)}<span>${esc(z.why)}</span></span>${z.a.buy?`<button class="chip" data-act="addline" data-v="${z.a.id}">+ dazu</button>`:''}</div>`).join('')}</details>`:''}
