@@ -220,6 +220,9 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .leg i.dash{width:14px;height:0;border-radius:0;border-top:1.5px dashed var(--mute);vertical-align:3px}
 .stbl.bed td:first-child{display:table-cell!important}
 .an{display:block;line-height:1.25}.an small{display:block;font-size:11px;color:var(--mute)}
+.pinin::placeholder{letter-spacing:0;font-weight:400;font-size:15px}
+.pinin{width:84px;height:38px;border:0;border-radius:10px;background:var(--bg);text-align:center;font-size:17px;font-weight:600;letter-spacing:.2em;color:var(--ink);margin-right:8px}
+.sheet .fld{text-align:left}.sheet .fld>span{margin-left:4px}.sheet .fld input{background:var(--card)}
 .pbar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
 .pbar i{display:block;height:100%}
 .alert{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
@@ -398,7 +401,7 @@ const mins=(b,e)=>{if(!b||!e)return 0;const[a1,a2]=b.split(':').map(Number),[b1,
 const hoursOf=(b,e,pa)=>Math.max(0,Math.round((mins(b,e)-(+pa||0))/60*100)/100);
 
 /* ================= Daten: Supabase + Offline-Speicher ================= */
-const CFG={url:'__SUPABASE_URL__',key:'__SUPABASE_ANON_KEY__',vapid:'BAEEpLqi7wcBE6iioW_HoIvJ13FDXBCcVpEt3CuBYiKBI38sJAL77N0832WfS2Dvioda3DZE7aXzTF-dq5rEwB0',domain:'stand.eventkitchen.net'};
+const CFG={url:'https://gyximwbrldgpfynnkadu.supabase.co',key:'sb_publishable_MaSdqhcbcToXwhVRH3rZaw_odKECHUr',vapid:'BAEEpLqi7wcBE6iioW_HoIvJ13FDXBCcVpEt3CuBYiKBI38sJAL77N0832WfS2Dvioda3DZE7aXzTF-dq5rEwB0',domain:'stand.eventkitchen.net'};
 const LIVE=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(CFG.url);
 const LSK='ek-app-v1',LSA='ek-auth-v1',EPOCH='1970-01-01T00:00:00Z';
 const PERST=['counts','hist','buys','lists','days','photos','check','seen','rev','waste'];
@@ -545,6 +548,69 @@ async function enablePush(){
   lsSet('ek-push',AUTH.who);toast('Erinnerung um 23 Uhr ist an');
  }catch(e){toast('Mitteilungen gehen auf diesem Gerät nicht')}
 }
+async function fn(name,body,auth){
+ const h={'Content-Type':'application/json',apikey:CFG.key};if(auth)h.Authorization='Bearer '+await token();
+ const r=await fetch(CFG.url+'/functions/v1/'+name,{method:'POST',headers:h,body:JSON.stringify(body)});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.status=r.status;e.code=j.error;throw e}
+ return j;
+}
+async function signInChef(pw){
+ try{
+  const r=await fetch(CFG.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({email:'chef@'+CFG.domain,password:pw})});
+  if(r.status===429)return'rate';if(r.status===400||r.status===401||r.status===422)return'bad';if(!r.ok)return'net';
+  const j=await r.json();if(((j.user||{}).app_metadata||{}).stand!=='chef')return'bad';setAuth(j);return'ok';
+ }catch(e){return'net'}
+}
+function vChefLogin(){
+ const su=!!S.setup;
+ return `<div class="sheet"><div><h3>${su?'Chef-Passwort festlegen':'Chef-Zugang'}</h3>
+ <p class="meta" style="margin:0 0 8px;font-size:15px">${S.busy?'Prüfe …':S.pinErr?`<span style="color:var(--red)">${esc(S.pinErr)}</span>`:su?'Einmalig mit dem Einrichtungscode':'Passwort eingeben'}</p>
+ <input type="text" autocomplete="username" value="chef@${CFG.domain}" style="display:none" readonly>
+ ${su?`<label class="fld"><span>Einrichtungscode</span><input data-cf="tok" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>`:''}
+ <label class="fld"><span>${su?'Neues Passwort (mind. 8 Zeichen)':'Passwort'}</span><input type="password" data-cf="pw" autocomplete="${su?'new-password':'current-password'}"></label>
+ ${su?`<label class="fld"><span>Passwort wiederholen</span><input type="password" data-cf="pw2" autocomplete="new-password"></label>`:''}
+ <button class="btn" data-act="${su?'csetup':'clogin'}">${su?'Festlegen und anmelden':'Anmelden'}</button>
+ <button class="btn ghost" style="margin-top:10px" data-act="pinclose">Abbrechen</button>
+ <button class="tx" style="margin-top:18px;font-size:15px;color:var(--em)" data-act="csu">${su?'Ich habe schon ein Passwort':'Zum ersten Mal? Passwort festlegen'}</button></div></div>`;
+}
+async function doChefLogin(pw){
+ S.busy=true;S.pinErr='';render();
+ const r=await signInChef(pw);S.busy=false;
+ if(r!=='ok'){S.pinErr=r==='bad'?'Falsches Passwort':r==='rate'?'Zu viele Versuche, bitte kurz warten':'Keine Verbindung';render();return}
+ S.pinFor=null;S.setup=false;S.pinErr='';DB=blankDB();SY=newSY();enter('chef');S.loading=true;render();window.scrollTo(0,0);
+ const ok=await pull();S.loading=false;persist();render();if(!ok)toast('Daten konnten nicht geladen werden');
+}
+const cfv=k=>{const e=app.querySelector(`[data-cf="${k}"]`);return e?e.value:''};
+function bindChef(){
+ app.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.cf){const b=app.querySelector('[data-act=clogin],[data-act=csetup]');if(b)b.click()}});
+ app.addEventListener('click',async ev=>{
+  const t=ev.target.closest('[data-act]');if(!t)return;const v=t.dataset.v;
+  switch(t.dataset.act){
+   case'pinclose':S.setup=false;S.pinErr='';break;
+   case'csu':S.setup=!S.setup;S.pinErr='';render();break;
+   case'clogin':{if(S.busy)break;const pw=cfv('pw');if(!pw){S.pinErr='Bitte Passwort eingeben';render();break}doChefLogin(pw);break}
+   case'csetup':{if(S.busy)break;const tok=cfv('tok').trim().toUpperCase(),pw=cfv('pw'),pw2=cfv('pw2');
+    if(!tok){S.pinErr='Bitte Einrichtungscode eingeben';render();break}
+    if(pw.length<8){S.pinErr='Passwort mindestens 8 Zeichen';render();break}
+    if(pw!==pw2){S.pinErr='Passwörter sind nicht gleich';render();break}
+    S.busy=true;render();
+    try{await fn('konto',{action:'setup',token:tok,password:pw});S.busy=false;doChefLogin(pw)}
+    catch(e){S.busy=false;S.pinErr=e.code==='code'?'Einrichtungscode stimmt nicht':e.code==='exists'?'Passwort ist schon festgelegt – bitte anmelden':!e.status?'Keine Verbindung':'Fehler: '+e.message;if(e.code==='exists')S.setup=false;render()}
+    break}
+   case'zset':{const el=app.querySelector(`[data-zpin="${v}"]`),pin=(el&&el.value||'').trim();
+    if(!/^\d{4}$/.test(pin)){toast('Bitte genau 4 Ziffern');break}
+    try{await fn('konto',{action:'setpin',stand:v,pin},1);S.zs=Object.assign({},S.zs,{[v]:true});toast(SN[v].n+': Code gesetzt')}
+    catch(e){toast(!e.status?'Keine Verbindung':'Code nicht gespeichert ('+e.message+')')}
+    break}
+   case'cpwset':{const a=app.querySelector('[data-cpw="1"]'),b2=app.querySelector('[data-cpw="2"]'),p1=a?a.value:'',p2=b2?b2.value:'';
+    if(p1.length<8){toast('Mindestens 8 Zeichen');break}if(p1!==p2){toast('Passwörter sind nicht gleich');break}
+    try{await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:p1})});toast('Chef-Passwort geändert')}
+    catch(e){toast(!e.status?'Keine Verbindung':'Nicht geändert ('+e.status+')')}
+    break}
+  }
+ });
+}
 function boot(){
  const c=lsGet(LSK);
  if(LIVE){
@@ -559,6 +625,7 @@ function boot(){
   document.addEventListener('visibilitychange',()=>{if(AUTH&&document.visibilityState==='visible')sync()});
   addEventListener('online',()=>{if(AUTH)sync()});
  }
+ if(LIVE)bindChef();
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
@@ -907,6 +974,7 @@ function vKZ(){
  const kzUnit=id=>id==='semgr'?'kg':A[id].pk?'g':A[id].u;
  return `<div class="wrap"><div class="hero"><h2>Kennzahlen</h2><p>Bedarf pro Dinnele, Soll-Werte und Eimer-Inhalte</p></div>
  ${vBedarf()}
+ ${vZugang()}
  <div class="grp"><span>Soll pro Dinnele</span><span>Warnung ab +10 %</span></div>
  <div class="box kz"><table><tr><th>Artikel</th><th>Soll</th>${STANDS.map(s=>`<th>${s.n.slice(0,4)}.</th>`).join('')}</tr>
  ${WARN.map(([id,n])=>`<tr><td>${icon(id,30)} ${n}</td><td><input data-soll="${id}" inputmode="decimal" value="${fmt(DB.soll[id],1)}"> g</td>${STANDS.map(s=>{const u=usage(s.id);const it=u&&u.items.find(x=>x.id===id);return `<td style="color:${it&&it.over>.1?'var(--em)':'var(--pine)'}">${it?fmt(it.per,0)+' g':'–'}</td>`}).join('')}</tr>`).join('')}</table></div>
@@ -1058,6 +1126,17 @@ function statOne(st,from){
  <p class="meta">Karte enthält Gutscheine. Stunden ohne Mathis und Flo.</p>`;
 }
 
+function vZugang(){
+ if(!LIVE||!AUTH)return'';
+ if(!S.zsLoaded){S.zsLoaded=1;fn('konto',{action:'status'},1).then(j=>{S.zs=j.set||{};softRender()}).catch(()=>{S.zs=null;S.zsLoaded=0})}
+ const zs=S.zs;
+ return `<div class="grp"><span>Zugänge</span><span>legt nur ihr fest</span></div>
+ <div class="box">${STANDS.map(s=>`<div class="wl">${icon(s.id,28)}<span class="t">${s.n}<span>${zs?(zs[s.id]?'Code ist gesetzt':'Noch kein Code'):'wird geladen …'}</span></span><input class="pinin" data-zpin="${s.id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Code" autocomplete="off"><button class="chip em on" data-act="zset" data-v="${s.id}">Setzen</button></div>`).join('')}</div>
+ <p class="meta">Neuer Code gilt sofort. Handys, die schon angemeldet sind, bleiben angemeldet.</p>
+ <div class="box" style="padding:4px 14px 14px"><label class="fld"><span>Neues Chef-Passwort</span><input type="password" data-cpw="1" autocomplete="new-password" placeholder="mindestens 8 Zeichen"></label>
+ <label class="fld" style="margin-top:0"><span>Wiederholen</span><input type="password" data-cpw="2" autocomplete="new-password"></label>
+ <button class="btn ghost" data-act="cpwset">Chef-Passwort ändern</button></div>`;
+}
 /* ================= Chef: Bedarf pro Dinnele ================= */
 function kzUnit(id,ref,per){const a=id==='semgr'?A.semola:A[id];let u=a.pk?'g':a.u,f=1,x=ref*per;if((u==='kg'||u==='l')&&x<1){f=1000;u=u==='kg'?'g':'ml'}else if(u==='g'&&x>=1000){f=.001;u='kg'}return{u:{Stück:'Stück',Würfel:'Würfel',Rollen:'Rollen'}[u]||u,f}}
 const kzNum=(x)=>fmt(x,x>=100?0:x>=10?1:x>=1?2:3);
@@ -1085,7 +1164,7 @@ function vBedarf(){
 function render(){
  const y=window.scrollY;let h='';
  if(S.role&&S.loading){app.innerHTML=`<div class="loadsc"><img class="brandlogo" src="${LOGO_BIG}" alt="Event Kitchen"><span>Daten werden geladen …</span></div>`;return}
- if(!S.role){h=vStart()+(S.pinFor?vPin():'')}
+ if(!S.role){h=vStart()+(S.pinFor?(LIVE&&S.pinFor==='chef'?vChefLogin():vPin()):'')}
  else if(S.role==='stand'){
   const s=SN[S.st],l=DB.lists[S.st],badge=l&&l.status==='freigegeben'?l.lines.filter(x=>!x.done).length:0;
   const sub={heute:'Event Kitchen',zaehlen:'Bestand zählen',vorbereiten:'Vorbereiten',entsorgt:'Entsorgt',einkauf:'Einkauf',abend:'Abendabschluss'}[S.tab]||'';
