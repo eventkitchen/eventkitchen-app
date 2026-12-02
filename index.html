@@ -222,9 +222,16 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .an{display:block;line-height:1.25}.an small{display:block;font-size:11px;color:var(--mute)}
 .pinin::placeholder{letter-spacing:0;font-weight:400;font-size:15px}
 .pinin{width:84px;height:38px;border:0;border-radius:10px;background:var(--bg);text-align:center;font-size:17px;font-weight:600;letter-spacing:.2em;color:var(--ink);margin-right:8px}
-.sheet .fld{text-align:left}.sheet .fld>span{margin-left:4px}.sheet .fld input{background:var(--card)}
+.pwpage{min-height:100vh;min-height:100svh;background:var(--bg);display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 48px) 24px calc(env(safe-area-inset-bottom,0px) + 40px)}.pwpage>div{width:100%;max-width:380px;text-align:center}.pwpage h3{font-size:24px;font-weight:700;margin:0 0 4px}.pwpage .fld{text-align:left}.pwpage .fld>span{margin-left:4px}.pwpage .fld input{background:var(--card)}
 .pbar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
 .pbar i{display:block;height:100%}
+.wv{padding:12px 14px 14px;margin-bottom:10px}
+.wvh{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:.5px solid var(--sep)}
+.wvh .t b{display:block;font-size:17px;font-weight:600}.wvh .t span{display:block;font-size:13px;color:var(--mute)}
+.wvr{padding:10px 0 0}
+.wvl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.wvl b{font-size:16px;font-weight:600}.wvl>span:not(.tag){color:var(--mute);font-size:14px;flex:1}
+.wvt{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink)}.wvt b{font-weight:600}
+.wvb{margin-top:12px}
 .alert{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
 .alert b{font-size:16px;font-weight:600;display:block;line-height:1.3}
 .alert span{font-size:13px;color:var(--mute);display:block;margin-top:2px}
@@ -321,7 +328,11 @@ const ART=[
 /* Verbrauch je Dinnele (8 €), gemessen 19.11.–01.12.2026 */
 const KZ=Object.fromEntries(['schmand','vegan','kaese','speck','hefe','rollmehl','semgr','kartoffeln','zwiebeln','zucchini','karotten','tomaten','knoblauch','salz','pfeffer','dill','petersilie','teller','servietten','zewa','handschuhe'].map(k=>[k,{lev:0,man:0,lin:0}]));
 const WARN=[['schmand','Schmand',3.39],['kaese','Käse',3.99],['speck','Speck',7.49]];
-const CHECK={auf:{n:'Öffnen',items:['Ofen anheizen','Wechselgeld in die Kasse','Kühlung prüfen','Vorbereitetes aus der Kühlung holen','Stand und Beleuchtung an']},zu:{n:'Schließen',items:['Ofen aus, Glut sichern','Kasse zählen','Reste abdecken und kühlen','Müll wegbringen','Stand abschließen']}};
+const CHECK={auf:{n:'Öffnen',items:['Kühlschranktemperaturen messen','Lichter anmachen','Außenbereich sauber machen (fegen, Theke & Flächen wischen)']},zu:{n:'Schließen',items:['Heizlüfter ausmachen und Wasser abdrehen','Müll wegbringen','Abwasser leeren','Lichter aus']},woche:{n:'Diese Woche',items:['Kühlschränke putzen','Teigmaschine putzen','Regale ordnen']}};
+const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=t.getUTCFullYear();return y+'-W'+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0')};
+const TIPS={schmand:'Soße mit einer festen Kelle pro Dinnele auftragen, Kelle für 50 g markieren.',kaese:'Käse mit Messbecher oder fester Handvoll streuen, einmal 20 g abwiegen und allen zeigen.',speck:'Speck vorab portionieren (7 g pro Dinnele) oder mit einem Löffel dosieren.',vegan:'Vegane Soße wie die normale mit fester Kelle dosieren.'};
+async function myEndpoint(){try{const reg='serviceWorker' in navigator&&await navigator.serviceWorker.getRegistration();const sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();return sub?sub.endpoint:null}catch(e){return null}}
+function notify(to,title,body,url,tag,self){if(!LIVE||!AUTH)return Promise.resolve();return(async()=>{try{const ex=self?null:await myEndpoint();return await fn('push',{to,title,body,url:url||'./',tag:tag||'',except:ex},1)}catch(e){return null}})()}
 const REASONS=['Verdorben','Runtergefallen','Abgelaufen','Verbrannt','Sonstiges'];
 const PREPC_DEF={zw:7,ka:5,ke:5,ge:2};
 const PREP=[
@@ -509,7 +520,7 @@ async function signIn(who,pin){
 function enter(who){
  if(who==='chef'){S.role='chef';S.tab='uebersicht'}
  else{S.role='stand';S.st=who;S.tab='heute';S.draft={};S.sent=false;S.miss=false;S.pp=null;S.ab=null;S.abSent=false}
- const q=new URLSearchParams(location.search).get('tab');if(q==='abend'&&S.role==='stand')S.tab='abend';
+ const q=new URLSearchParams(location.search).get('tab');if(['abend','einkauf','zaehlen'].includes(q)&&S.role==='stand')S.tab=q;
 }
 async function doLogin(who,pin){
  if(!LIVE){enter(who);S.pinFor=null;S.pin='';render();window.scrollTo(0,0);return}
@@ -564,7 +575,7 @@ async function signInChef(pw){
 }
 function vChefLogin(){
  const su=!!S.setup;
- return `<div class="sheet"><div><h3>${su?'Chef-Passwort festlegen':'Chef-Zugang'}</h3>
+ return `<div class="pwpage"><div><img class="brandlogo" src="${LOGO_BIG}" alt="Event Kitchen" style="width:120px;margin:0 auto 18px;display:block"><h3>${su?'Chef-Passwort festlegen':'Chef-Zugang'}</h3>
  <p class="meta" style="margin:0 0 8px;font-size:15px">${S.busy?'Prüfe …':S.pinErr?`<span style="color:var(--red)">${esc(S.pinErr)}</span>`:su?'Einmalig mit dem Einrichtungscode':'Passwort eingeben'}</p>
  <input type="text" autocomplete="username" value="chef@${CFG.domain}" style="display:none" readonly>
  ${su?`<label class="fld"><span>Einrichtungscode</span><input data-cf="tok" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>`:''}
@@ -589,6 +600,7 @@ function bindChef(){
   switch(t.dataset.act){
    case'pinclose':S.setup=false;S.pinErr='';break;
    case'csu':S.setup=!S.setup;S.pinErr='';render();break;
+   case'ptest':{const j=await notify([AUTH.who],'Test von Event Kitchen','So sehen die Erinnerungen aus.','./','test',1);toast(j&&j.sent?'Test gesendet – kommt gleich':'Kein Gerät für Mitteilungen eingerichtet');break}
    case'clogin':{if(S.busy)break;const pw=cfv('pw');if(!pw){S.pinErr='Bitte Passwort eingeben';render();break}doChefLogin(pw);break}
    case'csetup':{if(S.busy)break;const tok=cfv('tok').trim().toUpperCase(),pw=cfv('pw'),pw2=cfv('pw2');
     if(!tok){S.pinErr='Bitte Einrichtungscode eingeben';render();break}
@@ -682,6 +694,9 @@ function usage(st){
  const D=rev/8;
  return{from:a.ts,to:b.ts,rev,D,items:WARN.map(([id,n,pr])=>{const used=(ra[id]||0)+(bought[id]||0)-(rb[id]||0),per=used/D*1000,soll=DB.soll[id];return{id,n,used,per,soll,over:per/soll-1,cost:Math.max(0,(per-soll)/1000*D*pr)}})};
 }
+function overItems(st){const u=usage(st);return u?{u,items:u.items.filter(x=>x.over>.1&&x.soll>0)}:null}
+function reachDays(st){const r=reach(st)[0];if(!r)return null;let e=r.e,d=0;const now=new Date();for(let i=0;i<40&&e>0;i++){const dr=DAYREV[st][(now.getDay()+i)%7];if(dr<=0){d++;continue}if(e>=dr){e-=dr;d++}else{d+=e/dr;e=0}}return{id:r.id,n:r.n,d:Math.round(d*10)/10}}
+function statusShort(x){return x.k==='w'?'Freigeben':x.k==='ok'?'Liste offen':/^Eingekauft/.test(x.t)?'Eingekauft':'–'}
 function status(st){
  const c=DB.counts[st],l=DB.lists[st];
  if(l&&l.status==='freigegeben')return{k:'ok',t:'Einkaufsliste bereit'};
@@ -742,18 +757,19 @@ function vHeute(){
  const openL=l&&l.status==='freigegeben'?l.lines.filter(x=>!x.done).length:0;
  const shop=openL?openL+' Artikel offen bei '+STORES[l.store]:st2.k==='w'?'Wartet auf Freigabe':'Keine offene Liste';
  const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
- const ck=(DB.check[st]||{})[tk]||{},ckAll=CHECK.auf.items.length+CHECK.zu.items.length,ckDone=Object.values(ck).filter(Boolean).length;
+ const ck=(DB.check[st]||{})[tk]||{},ckAll=CHECK.auf.items.length+CHECK.zu.items.length,ckDone=['auf','zu'].reduce((a,g)=>a+CHECK[g].items.filter((_,i)=>ck[g+i]).length,0),wck=(DB.check[st]||{})['w:'+isoWeek(now)]||{},wDone=CHECK.woche.items.filter((_,i)=>wck['woche'+i]).length;
  const seen=DB.seen[st]||0,notes=DB.notes.filter(n=>n.to==='alle'||n.to===st).slice(-2).reverse();
  const days=Object.entries(DB.days[st]||{}).filter(([k])=>k<=tk).sort(),tot=days.reduce((a,[,d])=>a+daySum(d),0),best=days.reduce((b,[k,d])=>daySum(d)>b.v?{k,v:daySum(d)}:b,{k:null,v:0});
  const yd=days.filter(([k])=>k<tk).slice(-1)[0];let cmp='';
  if(yd){const[y,m,d]=yd[0].split('-').map(Number),pw=dk(new Date(y,m-1,d-7)),pv=DB.days[st][pw];if(pv&&daySum(pv)){const r=daySum(yd[1])/daySum(pv)-1;cmp=`<span class="${r>=0?'up':'down'}">${r>=0?'+':''}${fmt(r*100,0)} %</span> zur Vorwoche`}}
  const w=(k,v,cl)=>`<div><span>${k}</span><b class="${cl||''}">${esc(v)}</b></div>`;
  const row=(tab,ic,t,sub,right)=>`<button class="act" data-act="tab" data-v="${tab}">${icon(ic,30)}<span class="at"><b>${t}</b><span>${esc(sub)}</span></span><span class="rt2">${right||''}${chev}</span></button>`;
- const chk=(g)=>CHECK[g].items.map((t,i)=>{const on=!!ck[g+i];return `<button class="act ${on?'done':''}" data-act="chk" data-v="${g}${i}"><span class="ck ${on?'on':''}">${ui.check}</span><span class="at"><b>${esc(t)}</b></span></button>`}).join('');
+ const chk=(g)=>CHECK[g].items.map((t,i)=>{const on=!!(g==='woche'?wck:ck)[g+i];return `<button class="act ${on?'done':''}" data-act="chk" data-v="${g}${i}"><span class="ck ${on?'on':''}">${ui.check}</span><span class="at"><b>${esc(t)}</b></span></button>`}).join('');
  const order=h<15?['auf','zu']:['zu','auf'];
  return `<div class="wrap"><div class="hero"><h2>Heute</h2><p>${WDL[now.getDay()]}, ${now.getDate()}. ${MON[now.getMonth()]}${open?'':' · geschlossen'}</p></div>
  <div class="widgets">${w('Abschluss',ab?'Erledigt':open?'Offen':'–',ab?'ok':open&&late?'e':'')}${w('Tagesablauf',ckDone+' / '+ckAll,ckDone===ckAll?'ok':'')}${w('Ziel heute',goal?eur(goal):'–')}</div>
  ${open&&!ab&&late?`<button class="banner ${h>=22?'red':''}" data-act="tab" data-v="abend">${icon('moon',30)}<span style="flex:1"><b>Abendabschluss fehlt</b>Umsatz und Stunden bis 23 Uhr eintragen</span>${chev}</button>`:''}
+ ${(()=>{const o=overItems(st);if(!o||!o.items.length)return'';return`<div class="alert" style="margin-top:14px">${icon('alert',30,'var(--em2)')}<div><b>Zu viel verbraucht seit dem vorletzten Zählen</b>${o.items.map(x=>`<span><b style="display:inline;font-size:13px">${esc(x.n)}: ${fmt(x.per,0)} g statt ${fmt(x.soll,0)} g pro Dinnele.</b> ${esc(TIPS[x.id]||'')}</span>`).join('')}</div></div>`})()}
  ${pushRow()}
  ${notes.length?`<div class="grp"><span>Pinnwand</span></div><div class="acts">${notes.map(n=>`<button class="act" data-act="seen">${icon('note',30)}<span class="at"><b class="note-t">${esc(n.text)}</b><span>Mathis · ${when(n.ts)}</span></span><span class="rt2">${n.ts>seen?'<span class="tag e">Neu</span>':''}</span></button>`).join('')}</div>`:''}
  <div class="grp"><span>Aufgaben</span></div>
@@ -764,7 +780,8 @@ function vHeute(){
  ${row('entsorgt','trash','Entsorgt',wasteToday?wasteToday+' Eintrag'+(wasteToday>1?'e':'')+' heute':'Heute nichts eingetragen')}
  ${row('abend','moon','Abendabschluss','Umsatz und Stunden',`<span class="tag ${ab?'ok':open?'w':'n'}">${ab?'Erledigt':open?'Offen':'–'}</span>`)}
  </div>
- ${order.map(g=>`<div class="grp"><span>${CHECK[g].n}</span><span>${CHECK[g].items.filter((_,i)=>ck[g+i]).length} von ${CHECK[g].items.length}</span></div><div class="acts">${chk(g)}</div>`).join('')}
+ ${order.map(g=>`<div class="grp"><span>${CHECK[g].n}</span><span>${CHECK[g].items.filter((_,i)=>ck[g+i]).length} von ${CHECK[g].items.length}</span></div><div class="acts">${chk(g)}</div>${g==='auf'?`<label class="fld" style="margin:8px 0 0"><span>Kühlschrank-Temperaturen °C</span><input data-ckt="1" inputmode="decimal" placeholder="z. B. 3 / 5 / 4" value="${esc(ck.temp||'')}"></label>`:''}`).join('')}
+ <div class="grp"><span>${CHECK.woche.n}</span><span>${wDone} von ${CHECK.woche.items.length} · bis Sonntag</span></div><div class="acts">${chk('woche')}</div>
  ${days.length?`<div class="grp"><span>Saison ${esc(s.n)}</span></div><div class="box">
  <div class="stat"><span>Umsatz bisher</span><b>${eur(tot)}</b></div>
  <div class="stat"><span>Schnitt pro Verkaufstag</span><b>${eur(tot/days.length)}</b></div>
@@ -919,22 +936,29 @@ function vAbend(){
 
 /* ================= Chef ================= */
 function vOverview(){
- const now=new Date(),tk=todayK(),alerts=[];
- STANDS.forEach(s=>{const u=usage(s.id);if(u)u.items.filter(x=>x.over>.1).forEach(x=>alerts.push({k:'r',id:x.id,t:`${s.n}: ${x.n} ${fmt(x.per,0)} g statt ${fmt(x.soll,0)} g pro Dinnele`,d:`+${fmt(x.over*100,0)} % · ≈ ${eur(x.cost)} Mehrkosten ${when(u.from).slice(3,10)}–${when(u.to).slice(3,10)} (${eur(u.rev)} Umsatz)`}));
-  if(openToday(s.id)&&now.getHours()>=18&&!abDone(s.id,tk))alerts.push({k:'y',id:'moon',t:`${s.n}: Abendabschluss heute noch offen`,d:now.getHours()>=23?'Erinnerung um 23 Uhr ist rausgegangen':'Erinnerung geht um 23 Uhr raus, falls nichts kommt'})});
+ const now=new Date(),tk=todayK(),h=now.getHours(),todo=[];
+ STANDS.forEach(s=>{const x=status(s.id),c=DB.counts[s.id],l=DB.lists[s.id];
+  if(x.k==='w'&&c)todo.push({ic:'cart',t:`${s.n}: Einkaufsliste freigeben`,d:'Gezählt '+when(c.ts),act:'open',v:s.id});
+  if(l&&l.status==='freigegeben'&&Date.now()-l.ts>18*36e5)todo.push({ic:'cart',t:`${s.n}: Einkauf noch nicht erledigt`,d:'Freigegeben '+when(l.ts),act:'open',v:s.id});
+  if(c&&c.reach&&!(l&&l.ts>c.ts&&l.status==='erledigt')){const rest=c.reach.d-(Date.now()-c.ts)/864e5;if(rest<1.5)todo.push({ic:'alert',t:`${s.n}: ${c.reach.n} reicht nur noch ca. ${fmt(Math.max(0,rest),1)} Tage`,d:'Einkauf planen',act:'open',v:s.id})}
+  if(openToday(s.id)&&h>=18&&!abDone(s.id,tk))todo.push({ic:'moon',t:`${s.n}: Abendabschluss offen`,d:h>=23?'Erinnerung ist rausgegangen':'Erinnerung geht um 23 Uhr raus',act:'asstand',v:s.id})});
+ const warn=STANDS.map(s=>({s,o:overItems(s.id)})).filter(w=>w.o&&w.o.items.length);
+ const yd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),yk=dk(yd);
+ const yTot=STANDS.reduce((a,s)=>a+((DB.days[s.id]||{})[yk]?daySum(DB.days[s.id][yk]):0),0);
+ const w=(k,v,cl)=>`<div><span>${k}</span><b class="${cl||''}">${esc(v)}</b></div>`;
  return `<div class="wrap"><div class="hero"><h2>Hallo Mathis</h2><p>${WDL[now.getDay()]}, ${p2(now.getDate())}.${p2(now.getMonth()+1)}.</p></div>
  ${pushRow()}
  ${codeHint()}
- ${alerts.length?`<div class="grp"><span>Achtung</span><span>${alerts.length}</span></div>${alerts.map(a=>`<div class="alert ${a.k==='y'?'y':''}">${icon(a.id,30,a.k==='y'?'var(--sun2)':'var(--em2)')}<div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></div>`).join('')}`:''}
- <div class="grp"><span>Stände</span></div>
- ${STANDS.map(s=>{const c=DB.counts[s.id],x=status(s.id),r=x.k==='w'?reach(s.id):[],ld=lastDay(s.id),d=ld&&DB.days[s.id][ld],ph=DB.photos[s.id];
- return `<button class="card" data-act="open" data-v="${s.id}"><div style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap">${icon(s.id,30)}<h3 style="flex:1">${s.n}</h3><span class="tag ${x.k}">${esc(x.t)}</span></div>
- <div style="display:flex;gap:12px;margin-top:10px;align-items:center">${ph&&ph.url?`<img class="thumb" src="${ph.url}" alt="Holz">`:''}<div class="meta">${d?`<b style="color:var(--ink)">${dkLabel(ld)}: ${eur(daySum(d))}</b>${d.sum==null?` · Bar ${eur(d.bar)} · Karte ${eur(d.karte)} · Gutsch. ${eur(d.gut)}`:''}<br>`:''}${c?'Bestand '+when(c.ts):'Noch kein Bestand'} · ${STORES[s.store]}${ph?' · Holz: '+esc(ph.level||'Foto'):''}</div></div>
- ${r.length?`<div class="chips">${r.map(z=>`<span class="tag ${z.e<3000?'e':'n'}">${esc(z.n)} ~${eur(z.e)}</span>`).join('')}</div>`:''}</button>`}).join('')}
- <div class="grp"><span>Stand öffnen</span><span>zählen, Einkauf, Abend</span></div>
- <div class="acts">${STANDS.map(s=>`<button class="act" data-act="asstand" data-v="${s.id}">${icon(s.id,30)}<span class="at"><b>${s.n}</b><span>So arbeiten wie am Stand</span></span><span class="rt2">${chev}</span></button>`).join('')}</div>
+ <div class="widgets">${w('Umsatz gestern',yTot?eur(yTot):'–')}${w('Zu erledigen',String(todo.length),todo.length?'e':'ok')}${w('Verbrauch',warn.length?warn.length+' zu hoch':'im Soll',warn.length?'e':'ok')}</div>
+ ${todo.length?`<div class="grp"><span>Zu erledigen</span></div><div class="acts">${todo.map(x=>`<button class="act" data-act="${x.act}" data-v="${x.v}">${icon(x.ic,30)}<span class="at"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></span><span class="rt2">${chev}</span></button>`).join('')}</div>`:''}
+ ${warn.length?`<div class="grp"><span>Verbrauch zu hoch</span><span>pro Dinnele</span></div>${warn.map(({s,o})=>{const tot=o.items.reduce((a,x)=>a+x.cost,0);return`<div class="box wv"><div class="wvh">${icon(s.id,30)}<span class="t"><b>${s.n}</b><span>${when(o.u.from).slice(3,10)}–${when(o.u.to).slice(3,10)} · ≈ ${eur(tot)} Mehrkosten</span></span></div>
+ ${o.items.map(x=>`<div class="wvr"><div class="wvl"><b>${esc(x.n)}</b><span>${fmt(x.per,0)} g statt ${fmt(x.soll,0)} g</span><span class="tag e">+${fmt(x.over*100,0)} %</span></div><p class="wvt"><b>Tipp:</b> ${esc(TIPS[x.id]||'')}</p></div>`).join('')}
+ <button class="btn ghost wvb" data-act="warnsend" data-v="${s.id}">Hinweis an ${s.n} senden</button></div>`}).join('')}<p class="meta">Weggeworfene Ware im Bereich „Entsorgt“ eintragen lassen, sonst zählt sie als Verbrauch.</p>`:''}
+ <div class="grp"><span>Stände</span><span>antippen für Bestand und Einkauf</span></div>
+ <div class="acts">${STANDS.map(s=>{const x=status(s.id),ld=lastDay(s.id),d=ld&&DB.days[s.id][ld],c=DB.counts[s.id];return`<button class="act" data-act="open" data-v="${s.id}">${icon(s.id,30)}<span class="at"><b>${s.n}</b><span>${d?dkLabel(ld)+' '+eur(daySum(d)):'Noch kein Umsatz'}${c?' · gezählt '+when(c.ts).slice(0,10):''}</span></span><span class="rt2"><span class="tag ${x.k}">${statusShort(x)}</span>${chev}</span></button>`}).join('')}</div>
+ <div class="chips" style="margin:10px 0 0">${STANDS.map(s=>`<button class="chip" data-act="asstand" data-v="${s.id}">${s.n} öffnen</button>`).join('')}</div>
  <div class="grp"><span>Pinnwand</span><span>erscheint bei den Ständen</span></div>
- ${(()=>{const n=S.nt||{to:'alle',text:''};return `<div class="seg" style="margin-top:0">${[['alle','Alle'],...STANDS.map(s=>[s.id,s.n])].map(([k,l])=>`<button class="${n.to===k?'on':''}" data-act="ntto" data-v="${k}">${l}</button>`).join('')}</div><label class="fld" style="margin-top:10px"><textarea data-nt="1" placeholder="z. B. Morgen kommt die Lebensmittelkontrolle">${esc(n.text)}</textarea></label><button class="btn ghost" data-act="ntsend">Anheften</button>`})()}
+ ${(()=>{const n=S.nt||{to:'alle',text:''};return `<div class="seg" style="margin-top:0">${[['alle','Alle'],...STANDS.map(s=>[s.id,s.n])].map(([k,l])=>`<button class="${n.to===k?'on':''}" data-act="ntto" data-v="${k}">${l}</button>`).join('')}</div><label class="fld" style="margin-top:10px"><textarea data-nt="1" placeholder="z. B. Morgen kommt die Lebensmittelkontrolle">${esc(n.text)}</textarea></label><button class="btn ghost" data-act="ntsend">Anheften und senden</button>`})()}
  ${DB.notes.length?`<div class="box">${DB.notes.slice(-5).reverse().map(x=>`<div class="wl">${icon('note',28)}<span class="t">${esc(x.text)}<span>${x.to==='alle'?'Alle Stände':esc(SN[x.to].n)} · ${when(x.ts)}</span></span><button class="ib" data-act="ntdel" data-v="${x.id}" aria-label="löschen">${ui.x}</button></div>`).join('')}</div>`:''}
  <div class="grp"><span>Entsorgt</span><span>alle Stände</span></div>
  ${DB.waste.length?`<div class="box">${DB.waste.slice(-15).reverse().map(x=>`<div class="wl">${icon(x.a,30)}<span class="q">${esc(qty(x.v,A[x.a]))}</span><span class="t">${esc(A[x.a].n)} · ${esc(SN[x.st].n)}<span>${esc(x.r)}${x.t?' – '+esc(x.t):''} · ${when(x.ts)}</span></span></div>`).join('')}</div>`:`<div class="box"><p class="meta" style="padding:12px 0;margin:0">Noch keine Entsorgungen gemeldet.</p></div>`}</div>`;
@@ -1136,6 +1160,7 @@ function vZugang(){
  return `<div class="grp"><span>Zugänge</span><span>legt nur ihr fest</span></div>
  <div class="box">${STANDS.map(s=>`<div class="wl">${icon(s.id,28)}<span class="t">${s.n}<span>${zs?(zs[s.id]?'Code ist gesetzt':'Noch kein Code'):'wird geladen …'}</span></span><input class="pinin" data-zpin="${s.id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Code" autocomplete="off"><button class="chip em on" data-act="zset" data-v="${s.id}">Setzen</button></div>`).join('')}</div>
  <p class="meta">Neuer Code gilt sofort. Handys, die schon angemeldet sind, bleiben angemeldet.</p>
+ <div class="grp"><span>Mitteilungen</span><span>dieses Gerät</span></div><div class="box"><div class="wl">${icon('alert',28)}<span class="t">${'Notification' in window&&Notification.permission==='granted'?'Mitteilungen sind an':'Mitteilungen sind aus'}<span>Erinnerungen kommen auch, wenn die App zu ist${isIOS&&!isApp()?' – auf dem iPhone nur als installierte App':''}</span></span>${'Notification' in window&&Notification.permission==='granted'?'<button class="chip" data-act="ptest">Test</button>':'<button class="chip em on" data-act="push">Einschalten</button>'}</div></div>
  <div class="box" style="padding:4px 14px 14px"><label class="fld"><span>Neues Chef-Passwort</span><input type="password" data-cpw="1" autocomplete="new-password" placeholder="mindestens 8 Zeichen"></label>
  <label class="fld" style="margin-top:0"><span>Wiederholen</span><input type="password" data-cpw="2" autocomplete="new-password"></label>
  <button class="btn ghost" data-act="cpwset">Chef-Passwort ändern</button></div>`;
@@ -1174,7 +1199,7 @@ function vBedarf(){
 function render(){
  const y=window.scrollY;let h='';
  if(S.role&&S.loading){app.innerHTML=`<div class="loadsc"><img class="brandlogo" src="${LOGO_BIG}" alt="Event Kitchen"><span>Daten werden geladen …</span></div>`;return}
- if(!S.role){h=vStart()+(S.pinFor?(LIVE&&S.pinFor==='chef'?vChefLogin():vPin()):'')}
+ if(!S.role){h=LIVE&&S.pinFor==='chef'?vChefLogin():vStart()+(S.pinFor?vPin():'')}
  else if(S.role==='stand'){
   const s=SN[S.st],l=DB.lists[S.st],badge=l&&l.status==='freigegeben'?l.lines.filter(x=>!x.done).length:0;
   const sub={heute:'Event Kitchen',zaehlen:'Bestand zählen',vorbereiten:'Vorbereiten',entsorgt:'Entsorgt',einkauf:'Einkauf',abend:'Abendabschluss'}[S.tab]||'';
@@ -1202,6 +1227,7 @@ app.addEventListener('click',ev=>{
   case'push':enablePush();break;
   case'pinclose':S.pinFor=null;S.pin='';render();break;
   case'key':{if(S.busy)break;buzz();const L=pinLen();S.pinErr='';if(v==='⌫')S.pin=S.pin.slice(0,-1);else if(S.pin.length<L)S.pin+=v;if(S.pin.length===L){doLogin(S.pinFor,S.pin);break}render();break}
+  case'warnsend':{const o=overItems(v);if(!o||!o.items.length)break;const txt='Bitte auf die Mengen achten: '+o.items.map(x=>x.n+' '+fmt(x.per,0)+' g statt '+fmt(x.soll,0)+' g pro Dinnele. '+(TIPS[x.id]||'')).join(' ');DB.notes.push({id:Date.now().toString(36),to:v,text:txt,ts:Date.now()});save();notify([v],'Hinweis vom Chef: Verbrauch',txt.slice(0,180),'./','warn-'+v);toast('Hinweis an '+SN[v].n+' geschickt');break}
   case'asstand':Object.assign(S,{role:'stand',st:v,tab:'heute',asChef:1,draft:{},sent:false,miss:false,pp:null,ab:null,abSent:false,ledit:false,ladd:false});render();window.scrollTo(0,0);break;
   case'tochef':Object.assign(S,{role:'chef',st:null,tab:'uebersicht',asChef:0,detail:null,draft:{},ab:null,abSent:false,pp:null,ledit:false,ladd:false});render();window.scrollTo(0,0);break;
   case'logout':doLogout();break;
@@ -1213,13 +1239,17 @@ app.addEventListener('click',ev=>{
   case'holz':S.draft._holzLvl=S.draft._holzLvl===v?undefined:v;render();break;
   case'send':{const p=progress();if(p.missReq){S.miss=true;render();const f=ART.find(a=>a.req&&(S.draft[a.id]===undefined||S.draft[a.id]===''||S.draft[a.id]===null));const el=f&&document.getElementById('r-'+f.id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});toast('Rot markierte Felder fehlen noch');break}
    const items={};ART.forEach(a=>{const x=S.draft[a.id];items[a.id]=x===undefined||x===null||x===''?'g':x});
-   const cnt={ts:Date.now(),items,note:S.draft._note||''};DB.counts[S.st]=cnt;(DB.hist[S.st]=DB.hist[S.st]||[]).push({ts:cnt.ts,items});DB.hist[S.st]=DB.hist[S.st].slice(-6);
+   const cnt={ts:Date.now(),items,note:S.draft._note||''};DB.counts[S.st]=cnt;try{cnt.reach=reachDays(S.st)}catch(e){}(DB.hist[S.st]=DB.hist[S.st]||[]).push({ts:cnt.ts,items});DB.hist[S.st]=DB.hist[S.st].slice(-6);
    if(S.draft._holz||S.draft._holzLvl)DB.photos[S.st]={ts:Date.now(),url:S.draft._holz||(DB.photos[S.st]&&DB.photos[S.st].url)||'',level:S.draft._holzLvl||''};
-   delete S.ed[S.st];save();S.sent=true;S.draft={};S.miss=false;S.pp=null;render();window.scrollTo(0,0);confetti();break}
-  case'chk':{const tk=todayK();DB.check[S.st]=DB.check[S.st]||{};const d=DB.check[S.st][tk]=DB.check[S.st][tk]||{};d[v]=!d[v];buzz();save();render();break}
+   delete S.ed[S.st];save();S.sent=true;S.draft={};S.miss=false;S.pp=null;render();window.scrollTo(0,0);confetti();
+   {const o=overItems(S.st),ov=o&&o.items.length?o.items.map(x=>x.n+' +'+fmt(x.over*100,0)+' %').join(', '):'';
+    notify(['chef'],SN[S.st].n+' hat gezählt','Einkaufsliste freigeben'+(ov?' · zu viel: '+ov:''),'./','count-'+S.st);
+    if(ov)notify([S.st],'Zu viel verbraucht',o.items.map(x=>x.n+': '+fmt(x.per,0)+' g statt '+fmt(x.soll,0)+' g').join(' · '),'./','over-'+S.st);}
+   break}
+  case'chk':{const tk=v.startsWith('woche')?'w:'+isoWeek(new Date()):todayK();DB.check[S.st]=DB.check[S.st]||{};const d=DB.check[S.st][tk]=DB.check[S.st][tk]||{};d[v]=!d[v];buzz();save();render();break}
   case'seen':DB.seen[S.st]=Date.now();save();render();break;
   case'ntto':S.nt=S.nt||{to:'alle',text:''};S.nt.to=v;render();break;
-  case'ntsend':{const n=S.nt||{};if(!(n.text||'').trim()){toast('Bitte erst Text eingeben');break}DB.notes.push({id:Date.now().toString(36),to:n.to||'alle',text:n.text.trim(),ts:Date.now()});save();S.nt={to:n.to||'alle',text:''};toast('Angeheftet');break}
+  case'ntsend':{const n=S.nt||{};if(!(n.text||'').trim()){toast('Bitte erst Text eingeben');break}DB.notes.push({id:Date.now().toString(36),to:n.to||'alle',text:n.text.trim(),ts:Date.now()});save();notify((n.to||'alle')==='alle'?STANDS.map(x=>x.id):[n.to],'Nachricht vom Chef',n.text.trim().slice(0,160),'./','note');S.nt={to:n.to||'alle',text:''};toast('Angeheftet');break}
   case'ntdel':DB.notes=DB.notes.filter(x=>x.id!==v);save();render();break;
   case'ledit':{const l=curList();if(S.ledit&&l){l.lines=l.lines.filter(x=>x.n>0);l.raw=rawOfLines(l.lines);save()}S.ledit=!S.ledit;S.ladd=false;render();break}
   case'lq':{const l=curList(),y=l.lines[+v];buzz();y.n=Math.max(0,y.n+(+t.dataset.d));const o=(A[y.a].buy[l.store]||A[y.a].buy.metro).find(z=>z.l===y.l);if(o)y.p=tierP(o,y.n);y.orig=y.n;l.raw=rawOfLines(l.lines);save();render();break}
@@ -1235,7 +1265,7 @@ app.addEventListener('click',ev=>{
   case'wdel':DB.waste=DB.waste.filter(x=>x.id!==v);save();render();break;
   case'tick':{buzz();const l=DB.lists[S.st];l.lines[+v].done=!l.lines[+v].done;save();render();if(l.lines.every(x=>x.done))confetti();break}
   case'shopstore':{const l=DB.lists[S.st];if(l.store===v)break;l.store=v;l.lines=linesFor(l.raw,v,l.last);save();toast('Liste auf '+STORES[v]+' umgerechnet');break}
-  case'shopdone':{const l=DB.lists[S.st];const open=l.lines.filter(x=>!x.done).length;const items={};l.lines.filter(x=>x.done).forEach(x=>items[x.a]=(items[x.a]||0)+x.n*x.s);(DB.buys[S.st]=DB.buys[S.st]||[]).push({ts:Date.now(),items});l.status='erledigt';l.ts=Date.now();save();S.tab='heute';toast(open?`Erledigt (${open} nicht abgehakt)`:'Einkauf erledigt');confetti();break}
+  case'shopdone':{const l=DB.lists[S.st];const open=l.lines.filter(x=>!x.done).length;const items={};l.lines.filter(x=>x.done).forEach(x=>items[x.a]=(items[x.a]||0)+x.n*x.s);(DB.buys[S.st]=DB.buys[S.st]||[]).push({ts:Date.now(),items});l.status='erledigt';l.ts=Date.now();save();notify(['chef'],SN[S.st].n+': Einkauf erledigt',open?open+' Artikel nicht abgehakt':'Alles eingekauft','./','shop-'+S.st);S.tab='heute';toast(open?`Erledigt (${open} nicht abgehakt)`:'Einkauf erledigt');confetti();break}
   case'pp':{const B=S.ab;if(B.people[v])delete B.people[v];else B.people[v]={b:'10:00',e:'20:30',pa:30};render();break}
   case'ppadd':S.ab.adding=!S.ab.adding;render();break;
   case'ppsave':{const n=(S.ab.newName||'').trim();if(n){DB.emp=[...(DB.emp||[]),n];save();S.ab.people[n]={b:'10:00',e:'20:30',pa:30};S.ab.adding=false;S.ab.newName=''}render();break}
@@ -1254,7 +1284,7 @@ app.addEventListener('click',ev=>{
   case'last':{const e=S.ed[S.detail];e.last=!e.last;recalc(S.detail,true);render();break}
   case'ln':{const e=S.ed[S.detail],y=e.lines[+v];y.man=1;y.n=Math.max(0,y.n+(+t.dataset.d));const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);if(o)y.p=tierP(o,y.n);render();break}
   case'addline':{const e=S.ed[S.detail],a=A[v],o=(a.buy[e.store]||a.buy.metro)[0];e.lines.push({a:v,l:o.l,s:o.s,n:1,orig:1,p:o.p,base:o.p,done:false});e.skip=e.skip.filter(z=>z.a.id!==v);render();break}
-  case'approve':{const st=S.detail,e=S.ed[st];const lines=e.lines.filter(y=>y.n>0).map(y=>({...y,done:false}));const raw={};lines.forEach(x=>raw[x.a]=(raw[x.a]||0)+x.n*x.s);DB.lists[st]={status:'freigegeben',ts:Date.now(),store:e.store,rev:e.rev,note:e.note,last:e.last,lines,raw};save();S.ed[st]=null;S.detail=null;toast(SN[st].n+': Liste freigegeben');confetti();break}
+  case'approve':{const st=S.detail,e=S.ed[st];const lines=e.lines.filter(y=>y.n>0).map(y=>({...y,done:false}));const raw={};lines.forEach(x=>raw[x.a]=(raw[x.a]||0)+x.n*x.s);DB.lists[st]={status:'freigegeben',ts:Date.now(),store:e.store,rev:e.rev,note:e.note,last:e.last,lines,raw};save();notify([st],'Einkaufsliste freigegeben',lines.length+' Artikel bei '+STORES[e.store]+(e.note?' · '+e.note:''),'./?tab=einkauf','list-'+st);S.ed[st]=null;S.detail=null;toast(SN[st].n+': Liste freigegeben');confetti();break}
  }
 });
 app.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.classList&&ev.target.classList.contains('qn'))ev.target.blur()});
@@ -1283,6 +1313,7 @@ app.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.phave){render()}
  if(t.dataset.pt){const[n,k]=t.dataset.pt.split('|');if(S.ab.people[n]){S.ab.people[n][k]=t.value;render()}}
  if(t.dataset.prepc){const v=numd(t.value);if(v>0){DB.prepc=Object.assign({},DB.prepc,{[t.dataset.prepc]:v});save();toast('Gespeichert')}}
+ if(t.dataset.ckt){const tk=todayK();DB.check[S.st]=DB.check[S.st]||{};const d=DB.check[S.st][tk]=DB.check[S.st][tk]||{};d.temp=t.value.trim();save();toast('Temperaturen gespeichert');return}
  if(t.dataset.soll){const v=numd(t.value);if(v>0){DB.soll[t.dataset.soll]=v;save();toast('Soll-Wert gespeichert')}}
 });
 boot();
