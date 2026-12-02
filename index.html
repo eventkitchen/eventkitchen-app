@@ -635,7 +635,7 @@ function vInstall(){
  const add='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
  const st=(n,ic,t,d)=>`<div class="wl"><span class="ico c-sky" style="width:34px;height:34px;flex:none">${ic}</span><span class="t">${n}. ${t}<span>${d}</span></span></div>`;
  return `<div class="pwpage"><div><img class="brandlogo" src="${LOGO_BIG}" alt="Event Kitchen" style="width:120px;margin:0 auto 14px;display:block"><h3>App installieren</h3><p class="meta" style="margin:0 0 16px;font-size:15px">Nur als installierte App kommen Erinnerungen und Meldungen aufs iPhone.</p>
- <div class="box" style="text-align:left">${st(1,share,'Teilen antippen','Das Symbol unten in der Safari-Leiste')}${st(2,add,'„Zum Home-Bildschirm“','In der Liste etwas nach unten scrollen')}${st(3,add,'„Hinzufügen“ tippen','Oben rechts')}${st(4,'<b style="font-size:16px">EK</b>','App vom Home-Bildschirm öffnen','Dort anmelden – Mitteilungen erlauben')}</div>
+ <div class="box" style="text-align:left">${st(1,share,'„•••“ und dann „Teilen“','Neben der Adressleiste – ältere iPhones: direkt das Teilen-Symbol')}${st(2,add,'„Zum Home-Bildschirm“','In der Liste etwas nach unten scrollen')}${st(3,add,'„Hinzufügen“ tippen','„Als Web-App öffnen“ eingeschaltet lassen')}${st(4,'<b style="font-size:16px">EK</b>','App vom Home-Bildschirm öffnen','Dort anmelden – Mitteilungen erlauben')}</div>
  <button class="tx" style="margin-top:22px;font-size:15px;color:var(--mute)" data-act="skipinst">Ohne Installation im Browser weiter</button></div></div>`;
 }
 function vChefLogin(){
