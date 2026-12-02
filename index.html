@@ -1103,7 +1103,7 @@ function statAll(from){
  ${row('€ pro Stunde',r=>r.hrs?eur(r.eph):'–',()=>T.hrs?eur(T.hrsRev/T.hrs):'')}
  ${row('Ware ≈',r=>eur(r.waren)+'<small>'+fmt(r.cpd/8*100,0)+' %</small>',()=>eur(T.waren))}
  </table></div>
- <p class="meta">Umsatz aus dem Abendabschluss (Lindau bisher nur Tagessumme). Stunden nur von Tagen, an denen sie eingetragen sind; Mathis und Flo zählen nicht mit. Ware = geschätzter Wareneinsatz aus Verbrauch je Dinnele × Einkaufspreis netto, ohne Mehl und Holz; % vom Verkaufspreis 8 €.</p>`;
+ <p class="meta">Umsatz aus dem Abendabschluss. Stunden nur von Tagen, an denen sie eingetragen sind; Mathis und Flo zählen nicht mit. Ware = geschätzter Wareneinsatz aus Verbrauch je Dinnele × Einkaufspreis netto, ohne Mehl und Holz; % vom Verkaufspreis 8 €.</p>`;
 }
 function statOne(st,from){
  const r=standStats(st,from),s=SN[st];
