@@ -1062,8 +1062,8 @@ function vShop(){
 
 /* ================= Stand: Abend ================= */
 function initAB(){const d=DB.days[S.st]&&DB.days[S.st][todayK()];const people={};(d&&d.hours||[]).forEach(h=>people[h.name]={b:h.b,e:h.e,pa:h.pa});return{bar:d&&d.bar!=null?String(d.bar):'',karte:d&&d.karte!=null?String(d.karte):'',gut:d&&d.gut!=null?String(d.gut):'',people,adding:false,newName:''}}
-const abOk=B=>{const ppl=Object.keys(B.people),so=teamList().some(m=>m.login&&m.st===S.st);return abSum(B)>0&&(ppl.length>0||so)&&ppl.every(n=>B.people[n].b&&B.people[n].e)};
-function updAb(){const b=document.querySelector('[data-act=absend]');if(b){const ok=abOk(S.ab);b.setAttribute('aria-disabled',ok?'false':'true');b.textContent=ok?'Abschluss senden':'Umsatz + Personen eintragen'}}
+const abOk=B=>{const ppl=Object.keys(B.people);return abSum(B)>0&&ppl.every(n=>B.people[n].b&&B.people[n].e)};
+function updAb(){const b=document.querySelector('[data-act=absend]');if(b){const ok=abOk(S.ab);b.setAttribute('aria-disabled',ok?'false':'true');b.textContent=ok?'Abschluss senden':abSum(S.ab)>0?'Zeiten vervollständigen':'Umsatz eintragen'}}
 const abSum=B=>(numd(B.bar)||0)+(numd(B.karte)||0)+(numd(B.gut)||0);
 function vAbend(){
  const st=S.st,tk=todayK(),done=abDone(st,tk);
@@ -1082,13 +1082,14 @@ function vAbend(){
  <p class="meta" id="sumd">≈ ${fmt(sum/8,0)} Dinnele</p>
  <div class="grp"><span>Wer war heute da?</span><span>${fmt(totalH,2)} h</span></div>
  <div class="chips" style="margin-top:0">${names.map(n=>`<button class="chip ${B.people[n]?'on':''}" data-act="pp" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip" data-act="ppadd">+ Andere</button></div>
+ ${ppl.length?'':'<p class="meta">Keine Mitarbeiter ausgewählt – heute haben nur Mathis und Flo gearbeitet. Das ist in Ordnung, der Abschluss geht trotzdem.</p>'}
  ${selfHere.length?`<p class="meta">${esc(selfHere.join(', '))} ${selfHere.length>1?'tragen':'trägt'} die Stunden selbst in der App ein.</p>`:''}
  ${B.adding?`<div class="fld" style="display:flex;gap:8px"><input data-newname="1" value="${esc(B.newName)}" placeholder="Vor- und Nachname" style="flex:1"><button class="chip em on" data-act="ppsave" style="height:48px">Hinzufügen</button></div>`:''}
  <div style="margin-top:12px">${ppl.map(n=>{const p=B.people[n],h=hoursOf(p.b,p.e,p.pa),g=mins(p.b,p.e)/60,pa=+p.pa||0;
   return `<div class="person"><div class="rt">${icon('clock',30,'var(--plum2)')}<div class="rn"><b>${esc(n)}</b><span>Pause ${pa} Min.</span></div><span class="hrs">${fmt(h,2)} h</span></div>
   <div class="times"><label>Beginn<input type="time" data-pt="${esc(n)}|b" value="${esc(p.b)}"></label><label>Ende<input type="time" data-pt="${esc(n)}|e" value="${esc(p.e)}"></label></div>
   <div class="chips">${[0,15,30,45,60,90].map(m=>`<button class="chip ${pa===m?'on':''}" data-act="ppa" data-v="${esc(n)}" data-m="${m}">${m} Min.</button>`).join('')}</div></div>`}).join('')}</div>
- </div><div class="foot"><div class="wrap"><button class="btn dark" data-act="absend" aria-disabled="${ok?'false':'true'}">${ok?'Abschluss senden':'Umsatz + Personen eintragen'}</button></div></div>`;
+ </div><div class="foot"><div class="wrap"><button class="btn dark" data-act="absend" aria-disabled="${ok?'false':'true'}">${ok?'Abschluss senden':sum>0?'Zeiten vervollständigen':'Umsatz eintragen'}</button></div></div>`;
 }
 
 /* ================= Chef ================= */
@@ -1595,7 +1596,7 @@ app.addEventListener('click',ev=>{
   case'ppadd':S.ab.adding=!S.ab.adding;render();break;
   case'ppsave':{const n=(S.ab.newName||'').trim();if(n){DB.emp=[...(DB.emp||[]),n];save();S.ab.people[n]={b:'10:00',e:'20:30',pa:30};S.ab.adding=false;S.ab.newName=''}render();break}
   case'ppa':S.ab.people[v].pa=+t.dataset.m;render();break;
-  case'absend':{const B=S.ab,sum=abSum(B),ppl=Object.keys(B.people);if(!abOk(B)){toast('Umsatz und mindestens eine Person fehlen');break}
+  case'absend':{const B=S.ab,sum=abSum(B),ppl=Object.keys(B.people);if(!abOk(B)){toast(sum>0?'Bei jeder ausgewählten Person Beginn und Ende eintragen':'Bitte Umsatz eintragen');break}
    DB.days[S.st]=DB.days[S.st]||{};DB.days[S.st][todayK()]={bar:numd(B.bar)||0,karte:numd(B.karte)||0,gut:numd(B.gut)||0,hours:ppl.map(n=>({name:n,...B.people[n],h:hoursOf(B.people[n].b,B.people[n].e,B.people[n].pa)})),ts:Date.now()};save();S.ab=null;S.abSent=true;render();window.scrollTo(0,0);confetti();break}
   case'abedit':S.abSent=false;S.ab=initAB();render();break;
   case'ss':S.ss=v;S.tab='stat';render();window.scrollTo(0,0);break;
