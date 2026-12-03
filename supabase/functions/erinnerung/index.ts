@@ -2,6 +2,7 @@
 // mode "abend"   (23 Uhr):        Abendabschluss fehlt → Stand-Geräte, Liste an Chef
 // mode "einkauf" (9 und 16 Uhr):  Freigabe nötig / Einkauf offen / Ware knapp → Chef; Einkauf offen / Zählen → Stand
 // mode "woche"   (So 17 Uhr):     Wochenaufgaben offen → Stand-Geräte
+// mode "test"    (von Hand):      Testmeldung nur an die Chef-Geräte
 import webpush from "npm:web-push@3.6.7";
 
 const BASE = Deno.env.get("SUPABASE_URL")!;
@@ -110,6 +111,12 @@ Deno.serve(async (req) => {
       else console.error("push", e?.statusCode, e?.body || String(e));
     }
   };
+  if (mode === "test") {
+    const hm = berlin(new Date(), { hour: "2-digit", minute: "2-digit" });
+    for (const s of subs) if (s.st === "chef") await send(s, { title: "Test für die Chefs", body: `Benachrichtigungen kommen an (${hm} Uhr). Oben in der Leiste sollte das Logo stehen.`, url: "./", tag: "test-" + Date.now() });
+    for (const ep of gone) await q("push_subs?endpoint=eq." + encodeURIComponent(ep), { method: "DELETE" });
+    return Response.json({ mode, sent, removed: gone.length });
+  }
   for (const s of subs) {
     if (toStand[s.st]) await send(s, toStand[s.st]);
     else if (s.st === "chef" && chef.length) {
