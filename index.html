@@ -145,6 +145,7 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .person input[type=time]{width:100%;height:40px;border:0;border-radius:9px;background:var(--soft);font-size:17px;font-weight:500;text-align:center;padding:0 6px;margin-top:3px}
 .person .chips{margin-left:0}
 .hrs{font-size:17px;font-weight:600}
+.updbar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:35;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .tday{padding:14px 16px;margin-top:16px}
 .tdh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
 .tdh span{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;flex-basis:100%}
@@ -363,7 +364,7 @@ const ART=[
 {id:'draht',n:'Drahtschwämme',g:4,u:'Stück',st:1,q:[],ok:1,min:2,buy:{metro:[{l:'Drahtschwämme 10er',s:10,p:13.49}],edeka:[{l:'Pck 3',s:3,p:null}]}},
 {id:'trennfett',n:'Trennfett',g:4,u:'Flaschen',st:1,q:[],req:1,min:2,buy:{metro:[{l:'Trennspray 600 ml',s:1,p:3.89,t:[[2,3.59],[4,3.29]]}],edeka:[{l:'Trennfett 500 ml',s:1,p:null}]}},
 {id:'anzuender',n:'Anzünder',g:4,u:'Pck',st:.5,q:[],ok:1,min:1,buy:{metro:[{l:'Pck 3 × 32',s:1,p:3.89}],edeka:[{l:'Pck',s:1,p:null}]}}];
-/* Verbrauch je Dinnele (8 €), gemessen 19.11.–01.12.2026 */
+/* Verbrauch je Dinnele (Lindau 9 €, sonst 8 €), gemessen 19.11.–01.12.2026 */
 const KZ=Object.fromEntries(['schmand','vegan','kaese','speck','hefe','rollmehl','semgr','kartoffeln','zwiebeln','zucchini','karotten','tomaten','knoblauch','salz','pfeffer','dill','petersilie','teller','servietten','zewa','handschuhe'].map(k=>[k,{lev:0,man:0,lin:0}]));
 const WARN=[['schmand','Schmand',3.39],['kaese','Käse',3.99],['speck','Speck',7.49]];
 const CHECK={auf:{n:'Öffnen',items:['Kühlschranktemperaturen messen','Lichter anmachen','Außenbereich sauber machen (fegen, Theke & Flächen wischen)']},zu:{n:'Schließen',items:['Heizlüfter ausmachen und Wasser abdrehen','Müll wegbringen','Abwasser leeren','Lichter aus']},woche:{n:'Diese Woche',items:['Kühlschränke putzen','Teigmaschine putzen','Regale ordnen']}};
@@ -697,6 +698,10 @@ function bindChef(){
   }
  });
 }
+const BUILD='20261203223251';
+let updAt=0;
+function hasDraft(){const a=document.activeElement;return !!((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||S.busy||S.pin||(S.draft&&Object.keys(S.draft).length)||(S.ab&&(abSum(S.ab)>0||Object.keys(S.ab.people||{}).length))||S.ledit||S.ev||(S.tm&&S.tm.isNew)||(S.mf&&S.mf.orig)||S.detail)}
+async function updCheck(force){if(!LIVE||(!force&&Date.now()-updAt<60000))return;updAt=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;const g=lsGet('ek-upd');if(g&&g.v===j.v&&Date.now()-g.ts<5*60000)return;if(!hasDraft()){lsSet('ek-upd',{v:j.v,ts:Date.now()});location.reload();return}if(!S.newVer){S.newVer=1;render()}}catch(e){}}
 function boot(){
  const c=lsGet(LSK);
  if(LIVE){
@@ -709,7 +714,8 @@ function boot(){
  if(LIVE&&AUTH)sync().then(()=>{if(S.loading){S.loading=false;render()}ensurePush()});
  if(LIVE){
   setInterval(()=>{if(AUTH&&document.visibilityState==='visible')sync()},15000);
-  document.addEventListener('visibilitychange',()=>{if(AUTH&&document.visibilityState==='visible')sync()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(AUTH)sync();updCheck()}});
+  addEventListener('pageshow',()=>updCheck(true));setInterval(()=>{if(document.visibilityState==='visible')updCheck()},5*60000);setTimeout(()=>updCheck(true),4000);
   addEventListener('online',()=>{if(AUTH)sync()});
  }
  if(LIVE)bindChef();
@@ -737,7 +743,7 @@ function packs(need,opts,bump,fresh){
 }
 function needMap(st,rev){
  const c=DB.counts[st];if(!c)return{need:{},skip:[]};
- const D=rev/8*1.15,rs=rawStock(c.items,st),need={},skip=[];
+ const D=rev/priceOf(st)*1.15,rs=rawStock(c.items,st),need={},skip=[];
  for(const a of ART){
   if(a.noOrder||a.id==='griess')continue;
   if(a.id==='semola'){const sv=c.items.semola,gv=c.items.griess;if(sv==='g'||gv==='g'){skip.push({a,why:'genug da'});continue}
@@ -771,14 +777,14 @@ const lineSave=ls=>ls.reduce((s,x)=>s+(x.p!=null&&x.base!=null?x.n*(x.base-x.p):
 function kzStock(id,items,st){const{r}=rawStock(items,st);if(id==='semgr'){if(items.semola==='g'||items.griess==='g')return null;if(r.semola===undefined&&r.griess===undefined)return null;return(r.semola||0)+(r.griess||0)}return r[id]===undefined?null:r[id]}
 const MAIN=['schmand','kaese','speck','hefe','rollmehl','semgr','kartoffeln','zwiebeln','zucchini','karotten','teller','servietten'];
 const kzName=id=>id==='semgr'?'Semola / Grieß':A[id].n;
-function reach(st){const c=DB.counts[st];if(!c)return[];return MAIN.map(id=>({id,n:kzName(id),s:kzStock(id,c.items,st)})).filter(z=>z.s!==null&&KZ[z.id]&&KZ[z.id][st]>0).map(z=>({...z,e:z.s/KZ[z.id][st]*8})).sort((x,y)=>x.e-y.e).slice(0,3)}
+function reach(st){const c=DB.counts[st];if(!c)return[];return MAIN.map(id=>({id,n:kzName(id),s:kzStock(id,c.items,st)})).filter(z=>z.s!==null&&KZ[z.id]&&KZ[z.id][st]>0).map(z=>({...z,e:z.s/KZ[z.id][st]*priceOf(st)})).sort((x,y)=>x.e-y.e).slice(0,3)}
 function revBetween(st,a,b){const da=dk(new Date(a)),db=dk(new Date(b));let s=0;for(const k in DB.days[st]||{})if(k>da&&k<=db)s+=daySum(DB.days[st][k]);return s}
 function usage(st){
  const h=DB.hist[st]||[];if(h.length<2)return null;
  const a=h[h.length-2],b=h[h.length-1],rev=revBetween(st,a.ts,b.ts);if(!rev)return null;
  const ra=rawStock(a.items,st).r,rb=rawStock(b.items,st).r,bought={};
  (DB.buys[st]||[]).filter(x=>x.ts>a.ts&&x.ts<=b.ts).forEach(x=>{for(const k in x.items)bought[k]=(bought[k]||0)+x.items[k]});
- const D=rev/8;
+ const D=rev/priceOf(st);
  return{from:a.ts,to:b.ts,rev,D,items:WARN.map(([id,n,pr])=>{const used=(ra[id]||0)+(bought[id]||0)-(rb[id]||0),per=used/D*1000,soll=DB.soll[id];return{id,n,used,per,soll,over:per/soll-1,cost:Math.max(0,(per-soll)/1000*D*pr)}})};
 }
 const TMAX=7;
@@ -809,6 +815,7 @@ const MONS=['Januar','Februar','März','April','Mai','Juni','Juli','August','Sep
 const evList=()=>DB.events&&Array.isArray(DB.events.list)?DB.events.list:[];
 const evOf=id=>evList().find(e=>e&&e.id===id)||null;
 const isBase=id=>BASE.some(b=>b.id===id);
+const priceOf=st=>{const e=evOf(st);return e&&+e.price>0?+e.price:8};
 function avgDayRev(){const v=[];BASE.forEach(b=>(DAYREV[b.id]||[]).forEach(x=>{if(x>0)v.push(x)}));return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):1500}
 function applyEvents(){
  STANDS.splice(0,STANDS.length,...BASE);
@@ -904,7 +911,7 @@ function nav(items){
 /* ================= Stand: Heute ================= */
 function prepTodo(st,dayOff,have){
  const d=new Date();d.setDate(d.getDate()+dayOff);
- const rev=DAYREV[st][d.getDay()],D=rev/8*1.1;
+ const rev=DAYREV[st][d.getDay()],D=rev/priceOf(st)*1.1;
  return PREP.map(p=>{const a=A[p.id],raw=a.raw(st),k=Object.keys(raw)[0];const tot=k==='zucchini'?D*(KZ.zucchini[st]+KZ.karotten[st])/prepc().ge:D*KZ[k][st]/raw[k];const h=(have&&have[p.id])||0;return{a,todo:Math.max(0,Math.ceil((tot-h)*2-1e-9)/2)}});
 }
 function vHeute(){
@@ -995,7 +1002,7 @@ function initPP(){const c=DB.counts[S.st],have={};if(c&&Date.now()-c.ts<20*3600e
 function vPrep(){
  const st=S.st,P=S.pp||(S.pp=initPP());
  const d=new Date();d.setDate(d.getDate()+P.day);
- const def=DAYREV[st][d.getDay()],rev=P.rev[P.day]??def,D=rev/8*1.1;
+ const def=DAYREV[st][d.getDay()],rev=P.rev[P.day]??def,D=rev/priceOf(st)*1.1;
  const c=DB.counts[st];
  const rs=c?rawStock(Object.fromEntries(Object.entries(c.items).filter(([k])=>!(A[k]&&A[k].prep))),st).r:{};
  const dl=x=>{const z=new Date();z.setDate(z.getDate()+x);return WD[z.getDay()]+' '+p2(z.getDate())+'.'};
@@ -1013,7 +1020,7 @@ function vPrep(){
   ${short.length?`<div class="tag e" style="margin-top:10px;white-space:normal;height:auto;padding:7px 11px">Achtung: ${esc(short.join(', '))}</div>`:''}</div>`}).join('');
  return head+`<label class="fld"><span>Erwarteter Umsatz an diesem Tag</span><input class="big" inputmode="numeric" data-prev="1" value="${rev}"></label>
  <div class="chips" style="margin-top:-4px"><button class="chip" data-act="prev" data-v="-500">− 500 €</button><button class="chip" data-act="prev" data-v="500">+ 500 €</button><span class="last">Schnitt ${WD[d.getDay()]}: ${eur(def)}</span></div>
- <div class="grp"><span>Noch vorbereiten</span><span>≈ ${fmt(rev/8,0)} Dinnele</span></div>${cards}
+ <div class="grp"><span>Noch vorbereiten</span><span>≈ ${fmt(rev/priceOf(st),0)} Dinnele</span></div>${cards}
  <div class="grp"><span>Schon vorbereitet (Reste)</span><span>aus letztem Bestand</span></div>
  ${PREP.map(p=>{const a=A[p.id],v=P.have[p.id];return `<div class="row set"><div class="rt">${icon(p.id,30)}<div class="rn"><b>${esc(a.n)}</b><span>${esc(a.u)} · ${esc(a.h)}</span></div><div class="step"><button data-act="phv" data-v="${p.id}" data-d="-1" aria-label="weniger">−</button><input inputmode="decimal" data-phave="${p.id}" value="${v?String(v).replace('.',','):''}" placeholder="0"><button class="plus" data-act="phv" data-v="${p.id}" data-d="1" aria-label="mehr">+</button></div></div></div>`}).join('')}
  <p class="meta">Eimer-Inhalte: Soße 8 l Schmand, Kartoffeln ${fmt(prepc().ka)} kg, Zwiebeln ${fmt(prepc().zw)} kg, Käse ${fmt(prepc().ke)} kg, Gemüse-Beutel ${fmt(prepc().ge)} kg.</p></div>`;
@@ -1085,7 +1092,7 @@ function vAbend(){
  <div class="grp"><span>Umsatz heute</span></div>
  <div class="money">${[['bar','Bar','coins'],['karte','Karte','card'],['gut','Gutscheine','ticket']].map(([k,l,ic])=>`<label><span>${l}</span><input inputmode="decimal" data-money="${k}" value="${esc(B[k])}" placeholder="0"></label>`).join('')}</div>
  <div class="total"><span style="font-weight:800">Gesamt</span><b id="sumtot">${eur(sum)}</b></div>
- <p class="meta" id="sumd">≈ ${fmt(sum/8,0)} Dinnele</p>
+ <p class="meta" id="sumd">≈ ${fmt(sum/priceOf(st),0)} Dinnele (${fmt(priceOf(st),0)} € pro Stück)</p>
  <div class="grp"><span>Wer war heute da?</span><span>${fmt(totalH,2)} h</span></div>
  <div class="chips" style="margin-top:0">${names.map(n=>`<button class="chip ${B.people[n]?'on':''}" data-act="pp" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip" data-act="ppadd">+ Andere</button></div>
  ${ppl.length?'':'<p class="meta">Keine Mitarbeiter ausgewählt – heute haben nur Mathis und Flo gearbeitet. Das ist in Ordnung, der Abschluss geht trotzdem.</p>'}
@@ -1165,7 +1172,7 @@ function vApprove(){
  <label class="fld"><span>Erwarteter Umsatz bis zum nächsten Einkauf</span><input class="big" inputmode="numeric" data-rev="1" value="${e.rev}"></label>
  <div class="chips" style="margin-top:-4px">${[5000,8000,12000,15000,20000].map(v=>`<button class="chip ${e.rev===v?'on':''}" data-act="rev" data-v="${v}">${fmt(v/1000)} T€</button>`).join('')}</div>
  <button class="toggle ${e.last?'on':''}" data-act="last"><i></i><span><b>Letzter Einkauf vor Event-Ende</b><span>${e.last?'Nur was gebraucht wird, keine Staffel-Aufrundung':'Metro-Staffelpreise werden mitgenommen'}</span></span></button>
- <p class="meta">≈ ${fmt(e.rev/8,0)} Dinnele + 15 % Puffer, ganze Packungen. Mehl da: ${esc(c.items.mehl===undefined?'–':qty(c.items.mehl,A.mehl))} (bestellen Mathis &amp; Flo).</p>
+ <p class="meta">≈ ${fmt(e.rev/priceOf(st),0)} Dinnele (${fmt(priceOf(st),0)} €) + 15 % Puffer, ganze Packungen. Mehl da: ${esc(c.items.mehl===undefined?'–':qty(c.items.mehl,A.mehl))} (bestellen Mathis &amp; Flo).</p>
  <div class="box"><table class="tbl">${e.lines.length?walkRows(e.lines,(y,i)=>{const a=A[y.a],have=c.items[y.a],pn=rsp[y.a];const daT=(a.pool?'Semola '+(typeof c.items.semola==='number'?fmt(c.items.semola)+' kg':'–')+' + Grieß '+(typeof c.items.griess==='number'?fmt(c.items.griess)+' kg':'–'):(have===undefined?'–':qty(have,a)))+(pn?' + '+pn.join(', '):'');
   const staffel=!y.man&&y.n>y.orig&&y.p!=null?`<span class="tag s" style="margin-top:5px">Für Staffelpreis aufgerundet: ${y.orig} → ${y.n} · je ${eur2(y.p)} statt ${eur2(y.base)}</span>`:(y.p!=null&&y.base!=null&&y.p<y.base?`<span class="tag s" style="margin-top:5px">Staffelpreis ${eur2(y.p)}</span>`:'');
   return `<tr><td style="width:46px">${icon(y.a,30)}</td><td class="n"><b>${esc(a.n)}</b><span>${esc(y.l)}${y.p!=null?' · à '+eur2(y.p):''}</span><span>da: ${esc(daT)}</span>${staffel}</td><td><div class="mini"><button data-act="ln" data-v="${i}" data-d="-1" aria-label="weniger">−</button><input class="qn" inputmode="numeric" pattern="[0-9]*" data-lnn="${i}" value="${y.n}" aria-label="Menge"><button data-act="ln" data-v="${i}" data-d="1" aria-label="mehr">+</button></div></td></tr>`},g=>`<tr class="lgh"><td colspan="3">${esc(wgName(g))}</td></tr>`):'<tr><td class="meta">Alles reicht – nichts zu kaufen.</td></tr>'}</table></div>
@@ -1271,7 +1278,7 @@ function standStats(st,from){
   const hl=dh(k),hs=hl.reduce((s,h)=>s+(+h.h||0),0);if(hs>0){R.hrs+=hs;R.hrsRev+=v;R.hrsDays++}
   hl.forEach(h=>{const e=R.emp[h.name]=R.emp[h.name]||{h:0,n:0};e.h+=+h.h||0;e.n++})});
  for(const wd in wdS)R.wd[wd]=wdS[wd]/wdN[wd];
- R.avg=R.n?R.tot/R.n:0;R.din=R.tot/8;R.eph=R.hrs?R.hrsRev/R.hrs:0;
+ R.avg=R.n?R.tot/R.n:0;R.din=R.tot/priceOf(st);R.eph=R.hrs?R.hrsRev/R.hrs:0;
  const c=costPerDin(st);R.cpd=c.sum;R.waren=R.din*c.sum;
  return R;
 }
@@ -1293,7 +1300,7 @@ function statAll(from){
  const keys=[...new Set(R.flatMap(r=>r.days.map(([k])=>k)))].sort();
  const series=R.filter(r=>r.n).map(r=>{const m=Object.fromEntries(r.days.map(([k,d])=>[k,daySum(d)]));return{st:r.st,v:keys.map(k=>m[k]??null)}});
  const row=(l,f)=>`<tr><td>${l}</td>${R.map(r=>`<td>${r.n?f(r):'–'}</td>`).join('')}</tr>`;
- return `<div class="kpis">${kpi('Umsatz alle Märkte',eur(T.tot),T.n+' Verkaufstage')}${kpi('Dinnele',fmt(T.din,0),'bei 8 € pro Stück')}${kpi('Mitarbeiterstunden',T.hrs?fmt(T.hrs,0)+' h':'–',T.hrs?'Umsatz pro Std. '+eur(T.hrsRev/T.hrs):'noch keine Stunden')}${kpi('Wareneinsatz ≈',eur(T.waren),T.tot?fmt(T.waren/T.tot*100,0)+' % vom Umsatz':'')}</div>
+ return `<div class="kpis">${kpi('Umsatz alle Märkte',eur(T.tot),T.n+' Verkaufstage')}${kpi('Dinnele',fmt(T.din,0),'bei '+[...new Set(R.map(r=>priceOf(r.st)))].sort().join(' bzw. ')+' € pro Stück')}${kpi('Mitarbeiterstunden',T.hrs?fmt(T.hrs,0)+' h':'–',T.hrs?'Umsatz pro Std. '+eur(T.hrsRev/T.hrs):'noch keine Stunden')}${kpi('Wareneinsatz ≈',eur(T.waren),T.tot?fmt(T.waren/T.tot*100,0)+' % vom Umsatz':'')}</div>
  <div class="grp"><span>Umsatz pro Tag</span></div>${legend(series.map(s=>s.st))}${lineChart('cmpDay',keys,series,'Umsatz pro Tag je Markt')}
  <div class="grp"><span>Ø Umsatz nach Wochentag</span></div>${legend(R.filter(r=>r.n).map(r=>r.st))}${groupChart('cmpWd',R.filter(r=>r.n).map(r=>({st:r.st,v:r.wd})),'Durchschnittlicher Umsatz nach Wochentag')}
  <div class="grp"><span>Märkte im Vergleich</span></div>
@@ -1306,7 +1313,7 @@ function statAll(from){
  ${row('Karte + Gutsch.',r=>r.split?fmt((r.karte+r.gut)/r.split*100,0)+' %':'–',()=>T.split?fmt(T.karte/T.split*100,0)+' %':'')}
  ${row('Stunden',r=>r.hrs?fmt(r.hrs,1):'–',()=>T.hrs?fmt(T.hrs,1):'')}
  ${row('€ pro Stunde',r=>r.hrs?eur(r.eph):'–',()=>T.hrs?eur(T.hrsRev/T.hrs):'')}
- ${row('Ware ≈',r=>eur(r.waren)+'<small>'+fmt(r.cpd/8*100,0)+' %</small>',()=>eur(T.waren))}
+ ${row('Ware ≈',r=>eur(r.waren)+'<small>'+fmt(r.cpd/priceOf(r.st)*100,0)+' %</small>',()=>eur(T.waren))}
  </table></div>
  <p class="meta">Umsatz aus dem Abendabschluss. Stunden nur von Tagen, an denen sie eingetragen sind; Mathis und Flo zählen nicht mit. Ware = geschätzter Wareneinsatz aus Verbrauch je Dinnele × Einkaufspreis netto, ohne Mehl und Holz; % vom Verkaufspreis 8 €.</p>`;
 }
@@ -1319,7 +1326,7 @@ function statOne(st,from){
  const pay=r.split?[['bar','Bar',r.bar],['karte','Karte',r.karte],['gut','Gutschein',r.gut]].filter(x=>x[2]>0):[];
  const emp=Object.entries(r.emp).sort((a,b)=>b[1].h-a[1].h);
  const u=usage(st);
- return `<div class="kpis">${kpi('Umsatz',eur(r.tot),r.n+' Verkaufstage')}${kpi('Ø pro Tag',eur(r.avg),'≈ '+fmt(r.avg/8,0)+' Dinnele')}${kpi('Bester Tag',eur(r.best.v),dkLabel(r.best.k))}${kpi('Dinnele',fmt(r.din,0),'bei 8 € pro Stück')}${kpi('Stunden',r.hrs?fmt(r.hrs,1)+' h':'–',r.hrs?r.hrsDays+' Tage erfasst':'noch keine Stunden')}${kpi('€ pro Stunde',r.hrs?eur(r.eph):'–',r.hrs?'Umsatz ÷ Mitarbeiterstunden':'')}</div>
+ return `<div class="kpis">${kpi('Umsatz',eur(r.tot),r.n+' Verkaufstage')}${kpi('Ø pro Tag',eur(r.avg),'≈ '+fmt(r.avg/priceOf(st),0)+' Dinnele')}${kpi('Bester Tag',eur(r.best.v),dkLabel(r.best.k))}${kpi('Dinnele',fmt(r.din,0),'bei 8 € pro Stück')}${kpi('Stunden',r.hrs?fmt(r.hrs,1)+' h':'–',r.hrs?r.hrsDays+' Tage erfasst':'noch keine Stunden')}${kpi('€ pro Stunde',r.hrs?eur(r.eph):'–',r.hrs?'Umsatz ÷ Mitarbeiterstunden':'')}</div>
  ${pay.length?`<div class="grp"><span>Zahlungsarten</span></div><div class="box" style="padding:12px 14px"><div class="pbar">${pay.map(([k,,v])=>`<i style="width:${v/r.split*100}%;background:var(--p-${k})"></i>`).join('')}</div><div class="leg" style="margin:10px 0 0">${pay.map(([k,l,v])=>`<span><i style="background:var(--p-${k})"></i>${l} ${fmt(v/r.split*100,0)} % · ${eur(v)}</span>`).join('')}</div></div>`:''}
  <div class="grp"><span>Umsatz pro Tag</span><span>antippen für Details</span></div><div class="leg"><span><i class="dash"></i>Ø ${eur(r.avg)} pro Tag</span></div>${barChart('oneDay',keys.map(dShort),vals,SC[st],tip,{avg:r.avg,best:bi,label:'Umsatz pro Tag '+s.n})}
  <div class="grp"><span>Ø nach Wochentag</span></div>${groupChart('oneWd',[{st,v:r.wd}],'Durchschnittlicher Umsatz nach Wochentag '+s.n)}
@@ -1450,6 +1457,7 @@ function vEvEdit(){
  ${base?'':`<div class="fld"><span>Hütte</span><div class="chips">${[1,2,3].map(i=>`<button class="chip ${+E.slot===i?'on':''}" data-act="efslot" data-v="${i}">Hütte ${i}</button>`).join('')}</div></div>
  <div class="fld"><span>Einkauf bei</span><div class="chips">${[['metro','Metro'],['edeka','Edeka']].map(([k,l])=>`<button class="chip ${E.store===k?'on':''}" data-act="efstore" data-v="${k}">${l}</button>`).join('')}</div></div>
  <label class="fld"><span>Erwarteter Umsatz pro Tag (€)</span><input type="text" inputmode="numeric" data-ef="day" value="${esc(E.day||'')}" placeholder="z. B. 2500" autocomplete="off"></label>`}
+ <label class="fld"><span>Verkaufspreis pro Dinnele (€)</span><input type="text" inputmode="decimal" data-ef="price" value="${esc(String(E.price||'').replace('.',','))}" placeholder="8" autocomplete="off"></label>
  <button class="btn" data-act="efsave">${ex?'Speichern':'Event anlegen'}</button>
  </div>
  ${ex?`<div class="grp"><span>Code für Verantwortliche</span><span>${zs?(zs[E.id]?'ist gesetzt':'fehlt noch'):''}</span></div>
@@ -1485,7 +1493,7 @@ function vBedarf(){
  const D={};let Dt=0;BASE.forEach(s=>{const r=standStats(s.id,null);D[s.id]=r.din;Dt+=r.din});
  const avg=id=>Dt>0?BASE.reduce((a,s)=>a+KZ[id][s.id]*D[s.id],0)/Dt:BASE.reduce((a,s)=>a+KZ[id][s.id],0)/BASE.length;
  const C=Object.fromEntries(BASE.map(s=>[s.id,costPerDin(s.id)]));
- const cAvg=Dt>0?BASE.reduce((a,s)=>a+C[s.id].sum*D[s.id],0)/Dt:0;
+ const cAvg=Dt>0?BASE.reduce((a,s)=>a+C[s.id].sum*D[s.id],0)/Dt:0,pAvg=Dt>0?BASE.reduce((a,s)=>a+priceOf(s.id)*D[s.id],0)/Dt:8;
  const top=BASE.map(s=>s.id);const drivers={};BASE.forEach(s=>C[s.id].items.forEach(x=>drivers[x.id]=(drivers[x.id]||0)+x.c*(Dt>0?D[s.id]/Dt:1/3)));
  const drv=Object.entries(drivers).sort((a,b)=>b[1]-a[1]).slice(0,6);
  return `<div class="grp"><span>Bedarf pro Dinnele</span><span>gemessen</span></div>
@@ -1495,7 +1503,7 @@ function vBedarf(){
  <div class="grp"><span>Wareneinsatz pro Dinnele</span><span>Schätzung, netto</span></div>
  <div class="box kz"><table class="stbl"><tr><th></th>${top.map(st=>`<th><i class="sw" style="background:${SC[st]}"></i>${SHORT[st]}</th>`).join('')}<th>Ø</th></tr>
  <tr><td>pro Dinnele</td>${top.map(st=>`<td>${eur2(C[st].sum)}</td>`).join('')}<td><b>${cAvg?eur2(cAvg):'–'}</b></td></tr>
- <tr><td>vom Preis 8 €</td>${top.map(st=>`<td>${fmt(C[st].sum/8*100,0)} %</td>`).join('')}<td><b>${cAvg?fmt(cAvg/8*100,0)+' %':'–'}</b></td></tr></table></div>
+ <tr><td>vom Verkaufspreis</td>${top.map(st=>`<td>${fmt(C[st].sum/priceOf(st)*100,0)} %<small>${fmt(priceOf(st),0)} €</small></td>`).join('')}<td><b>${cAvg?fmt(cAvg/pAvg*100,0)+' %':'–'}</b></td></tr></table></div>
  <div class="box">${drv.map(([id,c])=>`<div class="wl">${icon(id==='semgr'?'semola':id,28)}<span class="t">${esc(kzName(id))}<span>${fmt(c/Math.max(cAvg,1e-9)*100,0)} % vom Wareneinsatz</span></span><b>${eur2(c)}</b></div>`).join('')}</div>
  <p class="meta">Gemessen aus Bestand, Einkäufen und Umsatz (19.11.–01.12.), Gewürze geschätzt. Ø gewichtet nach verkauften Dinnele. Preise: Metro bzw. Edeka (Lindau) ohne Staffel, ohne Mehl und Holz.</p>`;
 }
@@ -1519,6 +1527,7 @@ function render(){
   else h=top('Event Kitchen','Chef-Zugang')+`<main>${S.tab==='kz'?vKZ():S.tab==='stat'?vStat():S.tab==='events'?vEvents():S.tab==='team'?vTeam():vOverview()}</main>`+nav([['uebersicht','Übersicht',ui.grid],['stat','Statistik',ui.stat],['events','Events',ui.cal],['team','Team',ui.team],['kz','Kennzahlen',ui.chart]]);
  }
  if(S.zv){const z=(DB.zert||{})[S.zv];if(z)h+=`<div class="zov" data-act="zclose"><b>${esc(z.n||'')}${z.d?' · Belehrung vom '+dLong(z.d):''}</b><img src="${z.img}" alt="Hygiene-Nachweis"><button data-act="zclose">Schließen</button></div>`}
+ if(S.newVer)h+=`<button class="updbar" data-act="reload">Neue Version da – antippen zum Laden</button>`;
  if(S.role&&LIVE&&!NET)h+=`<div class="offl">Offline · wird übertragen, sobald wieder Netz da ist</div>`;
  if(S.toast)h+=`<div class="toast">${esc(S.toast)}</div>`;
  app.innerHTML=h;
@@ -1560,6 +1569,7 @@ app.addEventListener('click',ev=>{
   case'tmshare':{const m=tmByName(S.tm.n),c=m&&DB.codes&&DB.codes[m.id];if(!c)break;const txt=`Hallo ${m.n.split(' ')[0]}, hier ist dein Zugang zur Event-Kitchen-App: ${location.origin+location.pathname} – dort „Mitarbeiter“ antippen und deinen Code ${m.id.slice(2)}${c} eingeben. Damit trägst du deine Arbeitszeit ein.`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast('Text kopiert'),()=>toast('Code: '+m.id.slice(2)+c));else toast('Code: '+m.id.slice(2)+c);break}
   case'tmym':{const[y,m]=(S.tmym||todayK().slice(0,7)).split('-').map(Number),d=new Date(y,m-1+(+v),1);S.tmym=d.getFullYear()+'-'+p2(d.getMonth()+1);render();break}
   case'tmdel':{if(!S.tdel||Date.now()-S.tdel>3000){S.tdel=Date.now();toast('Zum Entfernen nochmal tippen');break}const m=ensureTm(S.tm.n);if(m){if(m.login){kontoEmpDel(m.id);m.login=false}m.del=true;save()}S.tm=null;toast('Aus dem Team entfernt');break}
+  case'reload':location.reload();break;
   case'hygopen':S.hyg=v;render();window.scrollTo(0,0);break;
   case'hygclose':S.hyg=null;render();window.scrollTo(0,0);break;
   case'zview':S.zv=v;render();break;
@@ -1571,7 +1581,7 @@ app.addEventListener('click',ev=>{
   case'efstore':S.ev.store=v;render();break;
   case'efsave':{const E=S.ev,base=isBase(E.id||''),n=(E.n||'').trim();if(!base&&!n){toast('Bitte einen Namen eingeben');break}if(!E.from||!E.to){toast('Bitte „Von“ und „Bis“ eingeben');break}if(E.to<E.from){toast('„Bis“ liegt vor „Von“');break}
    const L=evList().slice();let id=E.id;if(!id){const u=new Set(L.map(x=>x.id));do{id='ev'+String(1000+Math.floor(Math.random()*9000))}while(u.has(id))}
-   const prev=L.find(x=>x.id===id),rec=Object.assign({},prev||{},{id,n:base?SN[id].n:n,ort:(E.ort||'').trim(),from:E.from,to:E.to,closed:(E.closed||[]).slice().sort()});
+   const prev=L.find(x=>x.id===id),rec=Object.assign({},prev||{},{id,n:base?SN[id].n:n,ort:(E.ort||'').trim(),from:E.from,to:E.to,closed:(E.closed||[]).slice().sort()});{const pr=parseFloat(String(E.price||'').replace(',','.'));if(pr>0&&pr<100)rec.price=Math.round(pr*100)/100;else delete rec.price}
    if(base)rec.base=1;else{rec.slot=+E.slot||1;rec.store=E.store==='edeka'?'edeka':'metro';rec.day=Math.max(0,parseInt(String(E.day||'').replace(/\D/g,''),10)||0)}
    if(prev)L[L.indexOf(prev)]=rec;else L.push(rec);DB.events={list:L};save();applyEvents();S.ev=evDraft(rec);toast(prev?'Gespeichert':'Event angelegt – jetzt den Code setzen');break}
   case'efdel':{if(!S.edel||Date.now()-S.edel>3000){S.edel=Date.now();toast('Zum Löschen nochmal tippen');break}const id=S.ev.id;DB.events={list:evList().filter(x=>x.id!==id)};save();applyEvents();S.ev=null;toast('Event gelöscht');break}
@@ -1640,7 +1650,7 @@ app.addEventListener('input',ev=>{
  if(t.dataset.phave){S.pp.have[t.dataset.phave]=numd(t.value)||0;return}
  if(t.dataset.win){S.w.v=numd(t.value);const b=app.querySelector('[data-act=wsave]');if(b)b.setAttribute('aria-disabled',S.w.v>0&&S.w.r?'false':'true');return}
  if(t.dataset.wt){S.w.t=t.value;return}
- if(t.dataset.money){S.ab[t.dataset.money]=t.value;const sum=abSum(S.ab);const el=document.getElementById('sumtot');if(el)el.textContent=eur(sum);const d=document.getElementById('sumd');if(d)d.textContent='≈ '+fmt(sum/8,0)+' Dinnele';updAb();return}
+ if(t.dataset.money){S.ab[t.dataset.money]=t.value;const sum=abSum(S.ab);const el=document.getElementById('sumtot');if(el)el.textContent=eur(sum);const d=document.getElementById('sumd');if(d)d.textContent='≈ '+fmt(sum/priceOf(S.st),0)+' Dinnele ('+fmt(priceOf(S.st),0)+' € pro Stück)';updAb();return}
  if(t.dataset.newname){S.ab.newName=t.value;return}
  if(t.dataset.nt){S.nt=S.nt||{to:'alle',text:''};S.nt.text=t.value;return}
  if(t.dataset.rev){const e=S.ed[S.detail];const v=parseInt(t.value.replace(/\D/g,''),10);if(v>0){e.rev=v;DB.rev[S.detail]=v;save()}return}
