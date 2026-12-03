@@ -145,6 +145,12 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .person input[type=time]{width:100%;height:40px;border:0;border-radius:9px;background:var(--soft);font-size:17px;font-weight:500;text-align:center;padding:0 6px;margin-top:3px}
 .person .chips{margin-left:0}
 .hrs{font-size:17px;font-weight:600}
+.tday{padding:14px 16px;margin-top:16px}
+.tdh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.tdh span{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;flex-basis:100%}
+.tdh b{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tdh em{font-style:normal;font-size:14px;color:var(--mute)}
+.tdv{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:2px;white-space:nowrap}
 .lgh{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;padding:16px 0 6px;border-bottom:.5px solid var(--sep)}.box>.lgh:first-child{padding-top:10px}
 tr.lgh td{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;padding:16px 4px 6px}
 .seg.scr{display:flex;overflow-x:auto;scrollbar-width:none}.seg.scr::-webkit-scrollbar{display:none}.seg.scr button{flex:0 0 auto;padding:0 12px}
@@ -1093,6 +1099,16 @@ function vAbend(){
 }
 
 /* ================= Chef ================= */
+function vTodayRev(){
+ const tk=todayK(),wd=(new Date().getDay()+6)%7,wk0=addD(tk,-wd);
+ const L=STANDS.filter(s=>(DB.days[s.id]||{})[tk]||(isActive(s.id)&&openToday(s.id)));
+ const done=L.filter(s=>(DB.days[s.id]||{})[tk]),tot=done.reduce((a,s)=>a+daySum(DB.days[s.id][tk]),0);
+ let wTot=0;STANDS.forEach(s=>{for(const k in DB.days[s.id]||{})if(k>=wk0&&k<=tk)wTot+=daySum(DB.days[s.id][k])});
+ const row=s=>{const d=(DB.days[s.id]||{})[tk];const sub=d?['Bar '+eur(+d.bar||0),'Karte '+eur(+d.karte||0),...(+d.gut?['Gutscheine '+eur(+d.gut)]:[])].join(' · '):'Abschluss noch offen';return`<button class="act" data-act="ss" data-v="${s.id}">${icon(s.id,30)}<span class="at"><b>${esc(s.n)}</b><span>${esc(sub)}</span></span><span class="rt2"><b class="tdv">${d?eur(daySum(d)):'–'}</b>${chev}</span></button>`};
+ return `<div class="box tday"><div class="tdh"><span>Umsatz heute</span><b>${done.length?eur(tot):'–'}</b><em>${L.length?done.length+' von '+L.length+' Abschlüssen da':'heute kein Stand geöffnet'}</em></div></div>
+ ${L.length?`<div class="acts" style="margin-top:8px">${L.map(row).join('')}</div>`:''}
+ <p class="meta">Diese Woche (ab Montag): ${wTot?eur(wTot):'–'}</p>`;
+}
 function vOverview(){
  const now=new Date(),tk=todayK(),h=now.getHours(),todo=[];
  updCmp();const AS=actStands();
@@ -1110,6 +1126,7 @@ function vOverview(){
  return `<div class="wrap"><div class="hero"><h2>Hallo Mathis &amp; Flo</h2><p>${WDL[now.getDay()]}, ${p2(now.getDate())}.${p2(now.getMonth()+1)}.</p></div>
  ${pushRow()}
  ${codeHint()}
+ ${vTodayRev()}
  <div class="widgets">${w('Umsatz gestern',yTot?eur(yTot):'–')}${w('Zu erledigen',String(todo.length),todo.length?'e':'ok')}${w('Verbrauch',warn.length?warn.length+' zu hoch':'im Soll',warn.length?'e':'ok')}</div>
  ${todo.length?`<div class="grp"><span>Zu erledigen</span></div><div class="acts">${todo.map(x=>`<button class="act" data-act="${x.act}" data-v="${x.v}">${icon(x.ic,30)}<span class="at"><b>${esc(x.t)}</b><span>${esc(x.d)}</span></span><span class="rt2">${chev}</span></button>`).join('')}</div>`:''}
  ${warn.length?`<div class="grp"><span>Verbrauch zu hoch</span><span>pro Dinnele</span></div>${warn.map(({s,o})=>{const tot=o.items.reduce((a,x)=>a+x.cost,0);return`<div class="box wv"><div class="wvh">${icon(s.id,30)}<span class="t"><b>${s.n}</b><span>${when(o.u.from).slice(3,10)}–${when(o.u.to).slice(3,10)} · ≈ ${eur(tot)} Mehrkosten</span></span></div>
