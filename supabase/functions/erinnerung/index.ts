@@ -78,7 +78,9 @@ Deno.serve(async (req) => {
     for (const st of Object.keys(NAMES)) {
       if (!isOpenPeriod(st)) continue;
       const c = doc("counts:" + st), l = doc("lists:" + st);
-      if (c && (!l || c.ts > l.ts) && now - c.ts > 36e5) chef.push(`${NAMES[st]}: Einkaufsliste freigeben (gezählt ${when(c.ts)})`);
+      // nur Bestandslisten, die am Markt in der App gemacht wurden (src "app"), nicht importierte Altbestände
+      const fromMarket = !!c && (c.src === "app" || "note" in c);
+      if (fromMarket && (!l || c.ts > l.ts) && now - c.ts > 36e5) chef.push(`${NAMES[st]}: Einkaufsliste freigeben (gezählt ${when(c.ts)})`);
       if (l && l.status === "freigegeben" && now - l.ts > 18 * 36e5) {
         chef.push(`${NAMES[st]}: Einkauf seit ${when(l.ts)} offen`);
         toStand[st] = { title: "Einkauf noch offen", body: "Die freigegebene Einkaufsliste ist noch nicht erledigt.", url: "./?tab=einkauf", tag: "einkauf-" + today };
@@ -87,7 +89,7 @@ Deno.serve(async (req) => {
         const rest = c.reach.d - (now - c.ts) / 864e5;
         if (rest < 1.5) chef.push(`${NAMES[st]}: ${c.reach.n} reicht nur noch ca. ${Math.max(0, Math.round(rest * 10) / 10).toString().replace(".", ",")} Tage`);
       }
-      if (isOpenToday(st) && (!c || now - c.ts > 4 * 864e5) && !toStand[st]) {
+      if (isOpenToday(st) && (!fromMarket || now - c.ts > 4 * 864e5) && !toStand[st]) {
         toStand[st] = { title: "Bitte Bestand zählen", body: "Der letzte Bestand ist älter als 4 Tage. Danach kommt die Einkaufsliste.", url: "./?tab=zaehlen", tag: "zaehlen-" + today };
       }
     }

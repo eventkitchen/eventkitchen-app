@@ -703,7 +703,7 @@ function bindChef(){
   }
  });
 }
-const BUILD='20261204082216';
+const BUILD='20261204205010';
 let updAt=0;
 function hasDraft(){const a=document.activeElement;return !!((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||S.busy||S.pin||(S.draft&&Object.keys(S.draft).length)||(S.ab&&(abSum(S.ab)>0||Object.keys(S.ab.people||{}).length))||S.ledit||S.ev||(S.tm&&S.tm.isNew)||(S.mf&&S.mf.orig)||S.detail)}
 async function updCheck(force){if(!LIVE||(!force&&Date.now()-updAt<60000))return;updAt=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;const g=lsGet('ek-upd');if(g&&g.v===j.v&&Date.now()-g.ts<5*60000)return;if(!hasDraft()){lsSet('ek-upd',{v:j.v,ts:Date.now()});location.reload();return}if(!S.newVer){S.newVer=1;render()}}catch(e){}}
@@ -801,8 +801,10 @@ function vTemp(st){const tk=todayK(),t=tempsOf(st,tk);return`<div class="box tem
 function overItems(st){const u=usage(st);return u?{u,items:u.items.filter(x=>x.over>.1&&x.soll>0)}:null}
 function reachDays(st){const r=reach(st)[0];if(!r)return null;let e=r.e,d=0;const now=new Date();for(let i=0;i<40&&e>0;i++){const dr=DAYREV[st][(now.getDay()+i)%7];if(dr<=0){d++;continue}if(e>=dr){e-=dr;d++}else{d+=e/dr;e=0}}return{id:r.id,n:r.n,d:Math.round(d*10)/10}}
 function statusShort(x){return x.k==='w'?'Freigeben':x.k==='ok'?'Liste offen':/^Eingekauft/.test(x.t)?'Eingekauft':'–'}
+/* Nur eine in der App am Markt gemachte Bestandsliste löst „Einkaufsliste freigeben“ aus (importierte Altbestände nicht) */
+const mktCount=st=>{const c=DB.counts[st];return c&&(c.src==='app'||'note' in c)?c:null};
 function status(st){
- const c=DB.counts[st],l=DB.lists[st];
+ const c=mktCount(st),l=DB.lists[st];
  if(l&&l.status==='freigegeben')return{k:'ok',t:'Einkaufsliste bereit'};
  if(c&&(!l||c.ts>l.ts))return{k:'w',t:'Wartet auf Freigabe'};
  if(l&&l.status==='erledigt')return{k:'n',t:'Eingekauft '+when(l.ts).slice(0,10)};
@@ -1229,12 +1231,12 @@ function recalc(st,keepNeed){const e=S.ed[st];if(!keepNeed){const nm=needMap(st,
 function vApprove(){
  const st=S.detail,s=SN[st],c=DB.counts[st],l=DB.lists[st],x=status(st);
  const back=`<button class="ib" data-act="back" aria-label="zurück">${ui.back}</button>`;
- if(!c)return top(s.n,'Freigabe',back)+`<div class="wrap empty"><h3>Noch kein Bestand</h3><p>Der Stand hat noch nicht gezählt.</p></div>`;
+ if(!mktCount(st)&&!(l&&x.k!=='w'))return top(s.n,'Freigabe',back)+`<div class="wrap empty"><h3>Noch keine Bestandsliste vom Markt</h3><p>Sobald ${esc(s.n)} in der App den Bestand zählt, erscheint hier die Einkaufsliste zum Freigeben.</p></div>`;
  const ph=DB.photos[st];
  if(x.k!=='w'&&l&&!S.ed[st]?.force){
   return top(s.n,'Einkaufsliste',back)+`<main><div class="wrap"><div class="hero"><h2>${l.status==='erledigt'?'Eingekauft':'Freigegeben'}</h2><p>${when(l.ts)} · ${STORES[l.store]} · für ca. ${eur(l.rev)} Umsatz</p></div>
   ${l.status==='freigegeben'?listBox(l,false)+`<p class="meta" style="margin:0 4px 14px">Ungefähr ${eur(lineCost(l.lines))} netto. Änderungen sieht der Stand sofort.</p>`:`<div class="box">${walkRows(l.lines,(y,i)=>lineHTML(y,i,false,true),lgh)}</div>`}
-  <button class="btn ghost" data-act="renew">Neue Liste aus Bestand ${when(c.ts)}</button></div></main>`;
+  ${mktCount(st)?`<button class="btn ghost" data-act="renew">Neue Liste aus Bestand ${when(c.ts)}</button>`:''}</div></main>`;
  }
  const e=edFor(st),cost=lineCost(e.lines),sv=lineSave(e.lines),rsp=rawStock(c.items,st).pn,extra=e.lines.reduce((s2,y)=>{if(!y.man&&y.n>y.orig&&y.p!=null){const o=(A[y.a].buy[e.store]||A[y.a].buy.metro).find(z=>z.l===y.l);return s2+y.n*y.p-y.orig*tierP(o,y.orig)}return s2},0);
  return top(s.n,'Freigabe',back)+`<main><div class="wrap">
@@ -1666,7 +1668,7 @@ app.addEventListener('click',ev=>{
   case'holz':S.draft._holzLvl=S.draft._holzLvl===v?undefined:v;render();break;
   case'send':{const p=progress();if(p.missReq){S.miss=true;render();const f=ART.find(a=>a.req&&(S.draft[a.id]===undefined||S.draft[a.id]===''||S.draft[a.id]===null));const el=f&&document.getElementById('r-'+f.id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});toast('Rot markierte Felder fehlen noch');break}
    const items={};ART.forEach(a=>{const x=S.draft[a.id];items[a.id]=x===undefined||x===null||x===''?'g':x});
-   const cnt={ts:Date.now(),items,note:S.draft._note||''};DB.counts[S.st]=cnt;try{cnt.reach=reachDays(S.st)}catch(e){}(DB.hist[S.st]=DB.hist[S.st]||[]).push({ts:cnt.ts,items});DB.hist[S.st]=DB.hist[S.st].slice(-6);
+   const cnt={ts:Date.now(),items,note:S.draft._note||'',src:'app',by:S.role||''};DB.counts[S.st]=cnt;try{cnt.reach=reachDays(S.st)}catch(e){}(DB.hist[S.st]=DB.hist[S.st]||[]).push({ts:cnt.ts,items});DB.hist[S.st]=DB.hist[S.st].slice(-6);
    if(S.draft._holz||S.draft._holzLvl)DB.photos[S.st]={ts:Date.now(),url:S.draft._holz||(DB.photos[S.st]&&DB.photos[S.st].url)||'',level:S.draft._holzLvl||''};
    delete S.ed[S.st];save();S.sent=true;S.draft={};S.miss=false;S.pp=null;render();window.scrollTo(0,0);confetti();
    {const o=overItems(S.st),ov=o&&o.items.length?o.items.map(x=>x.n+' +'+fmt(x.over*100,0)+' %').join(', '):'';
