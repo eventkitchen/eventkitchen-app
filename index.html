@@ -145,6 +145,10 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 .person input[type=time]{width:100%;height:40px;border:0;border-radius:9px;background:var(--soft);font-size:17px;font-weight:500;text-align:center;padding:0 6px;margin-top:3px}
 .person .chips{margin-left:0}
 .hrs{font-size:17px;font-weight:600}
+.pdays{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin:8px 0}
+.pdays label{background:var(--card);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+.pdays input{border:0;background:transparent;font-size:19px;font-weight:600;color:var(--ink);width:100%;padding:0;font-variant-numeric:tabular-nums}
+.hz{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.hz .chip{height:32px;font-size:14px;padding:0 12px}
 .updbar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:35;background:var(--ink);color:var(--bg);border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .tday{padding:14px 16px;margin-top:16px}
 .tdh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
@@ -458,9 +462,9 @@ const hoursOf=(b,e,pa)=>Math.max(0,Math.round((mins(b,e)-(+pa||0))/60*100)/100);
 const CFG={url:'https://gyximwbrldgpfynnkadu.supabase.co',key:'sb_publishable_MaSdqhcbcToXwhVRH3rZaw_odKECHUr',vapid:'BAEEpLqi7wcBE6iioW_HoIvJ13FDXBCcVpEt3CuBYiKBI38sJAL77N0832WfS2Dvioda3DZE7aXzTF-dq5rEwB0',domain:'stand.eventkitchen.net'};
 const LIVE=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(CFG.url);
 const LSK='ek-app-v1',LSA='ek-auth-v1',EPOCH='1970-01-01T00:00:00Z';
-const PERST=['counts','hist','buys','lists','days','photos','check','seen','rev','waste'];
+const PERST=['counts','hist','buys','lists','days','photos','check','seen','rev','waste','rech','beleg','prepset'];
 const GLOB={notes:'all',soll:'all',prepc:'all',img:'all',emp:'shared',events:'all',team:'all',codes:'chef',cmp:'all'};
-const blankDB=()=>({counts:{},hist:{},buys:{},lists:{},days:{},photos:{},check:{},seen:{},rev:{},waste:[],notes:[],soll:{schmand:50,kaese:20,speck:7},prepc:null,img:{},emp:[],cfg:null,events:null,team:null,codes:{},cmp:null,zert:{},zeit:{}});
+const blankDB=()=>({counts:{},hist:{},buys:{},lists:{},days:{},photos:{},check:{},seen:{},rev:{},waste:[],notes:[],soll:{schmand:50,kaese:20,speck:7},prepc:null,img:{},emp:[],cfg:null,events:null,team:null,codes:{},cmp:null,zert:{},zeit:{},rech:{},beleg:{},prepset:{}});
 const newSY=()=>({since:EPOCH,h:{},pend:{},hv:3});
 let DB=blankDB(),SY=newSY(),AUTH=null,NET=true;
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
@@ -476,6 +480,7 @@ function docsOf(){
  for(const f in GLOB)if(DB[f]!=null)o[f]={st:GLOB[f],v:DB[f]};
  for(const id in DB.zert||{})o['zert:'+id]={st:'zert',v:DB.zert[id]};
  for(const id in DB.zeit||{})o['zeit:'+id]={st:id,v:DB.zeit[id]};
+ if(DB.rech&&DB.rech.offen)o['rech:offen']={st:'offen',v:DB.rech.offen};
  return o;
 }
 function applyDoc(k,v){
@@ -488,8 +493,8 @@ function applyDoc(k,v){
 function persist(){
  const c={who:AUTH?AUTH.who:null,DB,SY};
  if(lsSet(LSK,c))return;
- const h={...SY.h};for(const k in h)if(k==='img'||k.startsWith('photos:')||k.startsWith('zert:'))delete h[k];
- lsSet(LSK,{who:c.who,DB:{...DB,photos:{},img:{},zert:{}},SY:{...SY,h,since:EPOCH}});
+ const h={...SY.h};for(const k in h)if(k==='img'||k.startsWith('photos:')||k.startsWith('zert:')||k.startsWith('beleg:'))delete h[k];
+ lsSet(LSK,{who:c.who,DB:{...DB,photos:{},img:{},zert:{},beleg:{}},SY:{...SY,h,since:EPOCH}});
 }
 function mark(){
  if(!LIVE||!AUTH)return;
@@ -698,7 +703,7 @@ function bindChef(){
   }
  });
 }
-const BUILD='20261203223251';
+const BUILD='20261204082216';
 let updAt=0;
 function hasDraft(){const a=document.activeElement;return !!((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||S.busy||S.pin||(S.draft&&Object.keys(S.draft).length)||(S.ab&&(abSum(S.ab)>0||Object.keys(S.ab.people||{}).length))||S.ledit||S.ev||(S.tm&&S.tm.isNew)||(S.mf&&S.mf.orig)||S.detail)}
 async function updCheck(force){if(!LIVE||(!force&&Date.now()-updAt<60000))return;updAt=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;const g=lsGet('ek-upd');if(g&&g.v===j.v&&Date.now()-g.ts<5*60000)return;if(!hasDraft()){lsSet('ek-upd',{v:j.v,ts:Date.now()});location.reload();return}if(!S.newVer){S.newVer=1;render()}}catch(e){}}
@@ -783,7 +788,7 @@ function usage(st){
  const h=DB.hist[st]||[];if(h.length<2)return null;
  const a=h[h.length-2],b=h[h.length-1],rev=revBetween(st,a.ts,b.ts);if(!rev)return null;
  const ra=rawStock(a.items,st).r,rb=rawStock(b.items,st).r,bought={};
- (DB.buys[st]||[]).filter(x=>x.ts>a.ts&&x.ts<=b.ts).forEach(x=>{for(const k in x.items)bought[k]=(bought[k]||0)+x.items[k]});
+ purchases(st).filter(x=>x.ts>a.ts&&x.ts<=b.ts).forEach(x=>{for(const k in x.items)bought[k]=(bought[k]||0)+x.items[k]});
  const D=rev/priceOf(st);
  return{from:a.ts,to:b.ts,rev,D,items:WARN.map(([id,n,pr])=>{const used=(ra[id]||0)+(bought[id]||0)-(rb[id]||0),per=used/D*1000,soll=DB.soll[id];return{id,n,used,per,soll,over:per/soll-1,cost:Math.max(0,(per-soll)/1000*D*pr)}})};
 }
@@ -909,10 +914,70 @@ function nav(items){
 }
 
 /* ================= Stand: Heute ================= */
+
+/* ================= Einkäufe & Rechnungen =================
+   Rechnungen (rech:<stand>) ersetzen die abgehakte Einkaufsliste desselben Einkaufs.
+   So stimmt der Verbrauch auch, wenn mehr oder weniger gekauft wurde als auf der Liste. */
+const STORE_N={metro:'Metro',edeka:'Edeka'};
+const rechList=st=>((((DB.rech||{})[st])||{}).list||[]).filter(r=>r&&!r.del&&!r.ign);
+function purchases(st){
+ const R=rechList(st).slice().sort((a,b)=>a.ts-b.ts),B=(DB.buys[st]||[]).slice().sort((a,b)=>a.ts-b.ts),cov=new Map(),of=new Map();
+ for(const r of R){let b=r.list?B.find(x=>x.ts===r.list):null;if(!b){let bd=36*36e5;for(const x of B){const d=Math.abs(x.ts-r.ts);if(!cov.has(x.ts)&&d<bd){bd=d;b=x}}}if(b){cov.set(b.ts,r);of.set(r,b)}}
+ return[...B.filter(b=>!cov.has(b.ts)).map(b=>({ts:b.ts,items:b.items||{},src:'liste',b})),...R.map(r=>({ts:r.ts,items:r.items||{},src:'rechnung',r,b:of.get(r)||null}))].sort((a,b)=>a.ts-b.ts);
+}
+function fq(id,v,st){const a=A[id];if(!a)return fmt(v,1);if(a.pk){return fmt(v/psize(a,st),1)+' '+a.pk[1]}return fmt(v,a.u==='Stück'?0:1)+' '+a.u}
+function pdiff(p){if(!p.b)return[];const bi=p.b.items||{},ks=new Set([...Object.keys(p.items),...Object.keys(bi)]),out=[];for(const k of ks){const x=p.items[k]||0,y=bi[k]||0,d=x-y,ref=Math.max(x,y);if(Math.abs(d)>1e-6&&Math.abs(d)>=ref*.05)out.push({k,d,rel:Math.abs(d)/ref})}return out.sort((a,b)=>b.rel-a.rel)}
+const belegList=st=>((((DB.beleg||{})[st])||{}).list||[]);
+const belegOpen=st=>belegList(st).filter(x=>!x.done&&x.img);
+function buyRow(p,st){
+ const day=dkLabel(dk(new Date(p.ts)));
+ if(p.src==='rechnung'){const r=p.r,df=pdiff(p),plus=df.filter(x=>x.d>0).slice(0,3),minus=df.filter(x=>x.d<0).slice(0,3);
+  const sub=[r.nr?'Nr. '+r.nr:'',r.net!=null?eur2(+r.net)+' netto':'',p.b?'':'ohne Einkaufsliste'].filter(Boolean).join(' · ');
+  const dt=[plus.length?'mehr als Liste: '+plus.map(x=>(A[x.k]?A[x.k].n:x.k)+' +'+fq(x.k,x.d,st)).join(', '):'',minus.length?'weniger: '+minus.map(x=>(A[x.k]?A[x.k].n:x.k)+' −'+fq(x.k,-x.d,st)).join(', '):''].filter(Boolean).join(' · ');
+  return`<div class="wl">${icon('cart',30)}<span class="t">${esc(STORE_N[r.store]||'Rechnung')} · ${day}<span>${esc(sub)}${dt?'<br>'+esc(dt):''}</span></span><span class="tag ok">Rechnung</span></div>`}
+ const n=Object.keys(p.items).length,old=Date.now()-p.ts>36*36e5;
+ return`<div class="wl">${icon('cart',30)}<span class="t">Liste abgehakt · ${day}<span>${n} Artikel · zählt vorläufig, bis die Rechnung da ist</span></span><span class="tag ${old?'e':''}">${old?'Rechnung fehlt':'wartet'}</span></div>`;
+}
+function belegBox(st,chef){
+ const B=belegList(st).filter(x=>Date.now()-x.ts<7*864e5).reverse();
+ return`<div class="grp"><span>Rechnung</span></div><div class="box" style="padding:12px 14px"><p class="meta" style="margin:0 0 10px">Metro schickt die Rechnung per E-Mail, die wird automatisch zugeordnet. Papier-Rechnung oder Kassenbon (z. B. Edeka): bitte fotografieren${chef?'':' – dann stimmt die Abrechnung auch, wenn mehr oder weniger gekauft wurde als auf der Liste'}.</p>
+ ${B.map(x=>`<div class="wl" style="padding:6px 0">${icon('note',28)}<span class="t">Foto vom ${dkLabel(dk(new Date(x.ts)))}<span>${x.err?'<em class="miss">'+esc(x.err)+'</em>':x.done?'ausgewertet ✓'+(x.nr?' · Nr. '+esc(x.nr):''):'wird ausgewertet (meist innerhalb von 12 Stunden)'}</span></span></div>`).join('')}
+ <label class="btn ghost upl" style="justify-content:center">${ui.cam} Rechnung fotografieren<input type="file" accept="image/*" data-beleg="${st}" hidden></label></div>`;
+}
+function vBuys(st){
+ const since=Date.now()-30*864e5,L=purchases(st).filter(p=>p.ts>=since).reverse();
+ const net=L.filter(p=>p.r&&p.r.net!=null).reduce((a,p)=>a+(+p.r.net||0),0);
+ return`<div class="grp"><span>Einkäufe 30 Tage</span><span>${net?eur(net)+' netto':''}</span></div>
+ <div class="box">${L.map(p=>buyRow(p,st)).join('')||'<p class="meta" style="padding:12px 0;margin:0">Noch keine Einkäufe.</p>'}</div>
+ <p class="meta">Die Rechnung ersetzt die abgehakte Liste. So stimmt der Verbrauch auch, wenn mehr oder weniger gekauft wurde.</p>
+ ${belegBox(st,true)}`;
+}
+function vRz(){
+ const L=(((DB.rech||{}).offen)||{}).list||[],r=L.find(x=>x.id===S.rz);
+ if(!r)return'<div class="wrap empty"><h3>Schon erledigt</h3></div>';
+ const items=Object.entries(r.items||{}).map(([k,v])=>(A[k]?A[k].n:k)+' '+fq(k,v,'lev')).join(', ');
+ return`<div class="wrap"><div class="hero"><h2>${esc(STORE_N[r.store]||'Rechnung')} · ${dkLabel(dk(new Date(r.ts)))}</h2><p>${esc([r.nr?'Nr. '+r.nr:'',r.net!=null?eur2(+r.net)+' netto':'',r.ort||''].filter(Boolean).join(' · '))}</p></div>
+ <div class="box" style="padding:12px 14px"><p class="meta" style="margin:0">${esc(items)||'Keine Ware erkannt'}</p>${r.hint?`<p class="meta" style="margin:8px 0 0">${esc(r.hint)}</p>`:''}</div>
+ <div class="grp"><span>Zu welchem Stand gehört der Einkauf?</span></div>
+ <div class="acts">${dataStands().map(s=>`<button class="act" data-act="rzset" data-v="${s.id}">${icon(s.id,30)}<span class="at"><b>${esc(s.n)}</b></span><span class="rt2">${chev}</span></button>`).join('')}</div>
+ <button class="tx" style="display:block;margin:22px auto 0;color:var(--mute);font-size:15px" data-act="rzset" data-v="">Keine Ware für einen Stand (z. B. Ausstattung)</button></div>`;
+}
+
+/* ================= Vorbereiten: Zeitraum je Produkt ================= */
+function openOn(st,d){return inPeriod(st,dk(d))&&(DAYREV[st]||[])[d.getDay()]>0}
+function prepDays(st,start){const out=[];for(let i=start;i<start+10&&out.length<4;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);if(openOn(st,d))out.push({k:dk(d),d,wd:d.getDay()});else break}return out}
+const prepH=(st,id)=>{const v=+(((DB.prepset||{})[st]||{})[id]);return v>0?v:1};
+function prepCalc(st,start,have,ov){
+ const days=prepDays(st,start),pr=priceOf(st);
+ return{days,items:PREP.map(p=>{const a=A[p.id],raw=a.raw(st),k=Object.keys(raw)[0],n=Math.min(prepH(st,p.id),days.length),ds=days.slice(0,n);
+  const rev=ds.reduce((t,x)=>t+(ov&&ov[x.k]!=null?ov[x.k]:(DAYREV[st]||[])[x.wd]||0),0),D=rev/pr*1.1;
+  const zk=(KZ.zucchini[st]||0)+(KZ.karotten[st]||0);
+  const tot=!n?0:k==='zucchini'?(zk>0?D*zk/prepc().ge:0):D*(KZ[k][st]||0)/raw[k];
+  const h=(have&&have[p.id])||0;
+  return{p,a,raw,k,n,ds,rev,tot,have:h,todo:Math.max(0,Math.ceil((tot-h)*2-1e-9)/2)}})};
+}
 function prepTodo(st,dayOff,have){
- const d=new Date();d.setDate(d.getDate()+dayOff);
- const rev=DAYREV[st][d.getDay()],D=rev/priceOf(st)*1.1;
- return PREP.map(p=>{const a=A[p.id],raw=a.raw(st),k=Object.keys(raw)[0];const tot=k==='zucchini'?D*(KZ.zucchini[st]+KZ.karotten[st])/prepc().ge:D*KZ[k][st]/raw[k];const h=(have&&have[p.id])||0;return{a,todo:Math.max(0,Math.ceil((tot-h)*2-1e-9)/2)}});
+ return prepCalc(st,dayOff,have,S.pp&&S.pp.rev).items.map(x=>({a:x.a,todo:x.todo}));
 }
 function vHeute(){
  const st=S.st,s=SN[st],now=new Date(),tk=todayK(),l=DB.lists[st],h=now.getHours();
@@ -1001,28 +1066,32 @@ function vCount(){
 function initPP(){const c=DB.counts[S.st],have={};if(c&&Date.now()-c.ts<20*3600e3)PREP.forEach(p=>{if(typeof c.items[p.id]==='number')have[p.id]=c.items[p.id]});return{day:new Date().getHours()<15?0:1,rev:{},have}}
 function vPrep(){
  const st=S.st,P=S.pp||(S.pp=initPP());
- const d=new Date();d.setDate(d.getDate()+P.day);
- const def=DAYREV[st][d.getDay()],rev=P.rev[P.day]??def,D=rev/priceOf(st)*1.1;
+ const C=prepCalc(st,P.day,P.have,P.rev),days=C.days;
+ const dl=x=>{const z=new Date();z.setDate(z.getDate()+x);return WD[z.getDay()]+' '+p2(z.getDate())+'.'};
+ const head=`<div class="wrap"><div class="hero"><h2>Vorbereiten</h2><p>Mit 10 % Puffer</p></div>
+ <div class="seg"><button class="${P.day===0?'on':''}" data-act="pday" data-v="0">Ab heute · ${dl(0)}</button><button class="${P.day===1?'on':''}" data-act="pday" data-v="1">Ab morgen · ${dl(1)}</button></div>`;
+ if(!days.length)return head+`<div class="empty">${icon('moon',64)}<h3>Geschlossen</h3><p>An diesem Tag wird nicht verkauft.</p></div></div>`;
  const c=DB.counts[st];
  const rs=c?rawStock(Object.fromEntries(Object.entries(c.items).filter(([k])=>!(A[k]&&A[k].prep))),st).r:{};
- const dl=x=>{const z=new Date();z.setDate(z.getDate()+x);return WD[z.getDay()]+' '+p2(z.getDate())+'.'};
- const head=`<div class="wrap"><div class="hero"><h2>Vorbereiten</h2><p>Für einen Verkaufstag, mit 10 % Puffer</p></div>
- <div class="seg"><button class="${P.day===0?'on':''}" data-act="pday" data-v="0">Heute · ${dl(0)}</button><button class="${P.day===1?'on':''}" data-act="pday" data-v="1">Morgen · ${dl(1)}</button></div>`;
- if(!rev)return head+`<div class="empty">${icon('moon',64)}<h3>Geschlossen</h3><p>An diesem Tag wird nicht verkauft.</p></div></div>`;
- const cards=PREP.map(p=>{
-  const a=A[p.id],raw=a.raw(st),k=Object.keys(raw)[0];
-  const tot=k==='zucchini'?D*(KZ.zucchini[st]+KZ.karotten[st])/prepc().ge:D*KZ[k][st]/raw[k];
-  const have=P.have[p.id]||0,todo=Math.max(0,Math.ceil((tot-have)*2-1e-9)/2);
+ const revOf=x=>P.rev[x.k]!=null?P.rev[x.k]:(DAYREV[st]||[])[x.wd]||0,sum=days.reduce((t,x)=>t+revOf(x),0);
+ const rng=ds=>ds.length===1?WD[ds[0].wd]:WD[ds[0].wd]+'–'+WD[ds[ds.length-1].wd];
+ const haveRows=PREP.map(p=>{const a=A[p.id],v=P.have[p.id];return `<div class="row set"><div class="rt">${icon(p.id,30)}<div class="rn"><b>${esc(a.n)}</b><span>${esc(a.u)} · ${esc(a.h)}</span></div><div class="step"><button data-act="phv" data-v="${p.id}" data-d="-1" aria-label="weniger">−</button><input inputmode="decimal" data-phave="${p.id}" value="${v?String(v).replace('.',','):''}" placeholder="0"><button class="plus" data-act="phv" data-v="${p.id}" data-d="1" aria-label="mehr">+</button></div></div></div>`}).join('');
+ const cards=C.items.map(x=>{
+  const a=x.a,todo=x.todo;
   const rec=a.rec.map(([n,v,u])=>fmt((typeof v==='function'?v():v)*todo,1)+' '+u+' '+n).join(' · ');
-  const short=Object.keys(raw).filter(r=>rs[r]!==undefined&&rs[r]<todo*raw[r]-1e-6).map(r=>A[r].n+' nur noch '+fmt(rs[r])+' '+A[r].u);
-  return `<div class="card" style="${todo?'':'opacity:.55'}"><div class="rt">${icon(p.id,36)}<div class="rn"><b style="font-size:24px">${todo?fmt(todo)+' '+esc(a.u):'reicht'}</b><span style="font-size:15px;color:var(--ink)">${esc(a.n)}</span></div></div>
-  <div class="meta" style="margin-top:8px">${todo?esc(rec):'Schon '+fmt(have)+' '+esc(a.u)+' vorbereitet'}</div>
+  const short=Object.keys(x.raw).filter(r=>rs[r]!==undefined&&rs[r]<todo*x.raw[r]-1e-6).map(r=>A[r].n+' nur noch '+fmt(rs[r])+' '+A[r].u);
+  const chips=days.map((d,i)=>`<button class="chip ${x.n===i+1?'on':''}" data-act="phz" data-v="${x.p.id}" data-d="${i===days.length-1&&i>0?99:i+1}">${i===0?'nur '+WD[d.wd]:'bis '+WD[d.wd]}</button>`).join('');
+  return `<div class="card" style="${todo?'':'opacity:.6'}"><div class="rt">${icon(x.p.id,36)}<div class="rn"><b style="font-size:24px">${todo?fmt(todo)+' '+esc(a.u):'reicht'}</b><span style="font-size:15px;color:var(--ink)">${esc(a.n)}</span></div></div>
+  <div class="meta" style="margin-top:6px">Für ${rng(x.ds)} · ≈ ${eur(x.rev)}${x.have?' · '+fmt(x.have)+' '+esc(a.u)+' schon da':''}</div>
+  ${todo?`<div class="meta" style="margin-top:2px">${esc(rec)}</div>`:''}
+  ${days.length>1?`<div class="hz">${chips}</div>`:''}
   ${short.length?`<div class="tag e" style="margin-top:10px;white-space:normal;height:auto;padding:7px 11px">Achtung: ${esc(short.join(', '))}</div>`:''}</div>`}).join('');
- return head+`<label class="fld"><span>Erwarteter Umsatz an diesem Tag</span><input class="big" inputmode="numeric" data-prev="1" value="${rev}"></label>
- <div class="chips" style="margin-top:-4px"><button class="chip" data-act="prev" data-v="-500">− 500 €</button><button class="chip" data-act="prev" data-v="500">+ 500 €</button><span class="last">Schnitt ${WD[d.getDay()]}: ${eur(def)}</span></div>
- <div class="grp"><span>Noch vorbereiten</span><span>≈ ${fmt(rev/priceOf(st),0)} Dinnele</span></div>${cards}
- <div class="grp"><span>Schon vorbereitet (Reste)</span><span>aus letztem Bestand</span></div>
- ${PREP.map(p=>{const a=A[p.id],v=P.have[p.id];return `<div class="row set"><div class="rt">${icon(p.id,30)}<div class="rn"><b>${esc(a.n)}</b><span>${esc(a.u)} · ${esc(a.h)}</span></div><div class="step"><button data-act="phv" data-v="${p.id}" data-d="-1" aria-label="weniger">−</button><input inputmode="decimal" data-phave="${p.id}" value="${v?String(v).replace('.',','):''}" placeholder="0"><button class="plus" data-act="phv" data-v="${p.id}" data-d="1" aria-label="mehr">+</button></div></div></div>`}).join('')}
+ return head+`<div class="grp"><span>1 · Schon vorbereitet</span><span>was jetzt da ist</span></div>${haveRows}
+ <div class="grp"><span>2 · Erwarteter Umsatz</span><span>≈ ${fmt(sum/priceOf(st),0)} Dinnele</span></div>
+ <div class="pdays">${days.map(x=>`<label><span>${WD[x.wd]} ${p2(x.d.getDate())}.</span><input inputmode="numeric" data-prevk="${x.k}" value="${Math.round(revOf(x))}" aria-label="Umsatz ${WD[x.wd]}"></label>`).join('')}</div>
+ <p class="meta">Vorschlag aus dem Schnitt je Wochentag – antippen zum Ändern.</p>
+ <div class="grp"><span>3 · Noch vorbereiten</span></div>${cards}
+ <p class="meta">Je Produkt wählen, für welche Tage vorbereitet wird (z. B. Zwiebeln am Donnerstag „bis So“). Die App merkt sich das für euren Stand: „bis“ zum letzten Tag heißt immer „bis zum nächsten Ruhetag“.</p>
  <p class="meta">Eimer-Inhalte: Soße 8 l Schmand, Kartoffeln ${fmt(prepc().ka)} kg, Zwiebeln ${fmt(prepc().zw)} kg, Käse ${fmt(prepc().ke)} kg, Gemüse-Beutel ${fmt(prepc().ge)} kg.</p></div>`;
 }
 
@@ -1061,7 +1130,7 @@ function vShop(){
  const l=DB.lists[S.st],st=status(S.st);
  if(!l||l.status!=='freigegeben'){
   const waiting=st.k==='w';
-  return `<div class="wrap empty">${icon(waiting?'clock':'cart',64)}<h3>${waiting?'Wartet auf Freigabe':'Keine offene Einkaufsliste'}</h3><p>${waiting?'Dein Bestand ist angekommen. Sobald Mathis freigibt, erscheint hier die Liste.':'Zähle zuerst den Bestand. Danach bekommst du hier deine Liste.'}</p></div>`;
+  return `<div class="wrap"><div class="empty">${icon(waiting?'clock':'cart',64)}<h3>${waiting?'Wartet auf Freigabe':'Keine offene Einkaufsliste'}</h3><p>${waiting?'Dein Bestand ist angekommen. Sobald Mathis freigibt, erscheint hier die Liste.':'Zähle zuerst den Bestand. Danach bekommst du hier deine Liste.'}</p></div>${belegBox(S.st)}</div>`;
  }
  const n=l.lines.filter(x=>x.done).length,cost=lineCost(l.lines);
  return `<div class="wrap"><div class="hero"><h2>Einkaufsliste</h2><p>Freigegeben ${when(l.ts)}</p></div>
@@ -1069,7 +1138,8 @@ function vShop(){
  ${l.note?`<div class="banner" style="margin-top:12px">${icon('note',30)}<span><b>Von Mathis</b>${esc(l.note)}</span></div>`:''}
  <div class="flame" style="margin-top:14px"><i style="width:${Math.round(n/Math.max(1,l.lines.length)*100)}%;background:var(--pine)"></i></div>
  ${listBox(l,true)}
- <p class="meta" style="margin:0 4px">${cost?'Ungefähr '+eur(cost)+' netto. ':''}Mehl und Holz organisieren Mathis &amp; Flo.</p></div>
+ <p class="meta" style="margin:0 4px">${cost?'Ungefähr '+eur(cost)+' netto. ':''}Mehl und Holz organisieren Mathis &amp; Flo.</p>
+ ${belegBox(S.st)}</div>
  <div class="foot"><div class="wrap">${S.ledit?`<button class="btn" data-act="ledit">Fertig</button>`:`<button class="btn pine" data-act="shopdone">${ui.check} Einkauf erledigt</button>`}</div></div>`;
 }
 
@@ -1125,6 +1195,8 @@ function vOverview(){
   if(c&&c.reach&&!(l&&l.ts>c.ts&&l.status==='erledigt')){const rest=c.reach.d-(Date.now()-c.ts)/864e5;if(rest<1.5)todo.push({ic:'alert',t:`${s.n}: ${c.reach.n} reicht nur noch ca. ${fmt(Math.max(0,rest),1)} Tage`,d:'Einkauf planen',act:'open',v:s.id})}
   {const tt=tempsOf(s.id,tk),hot=tt.map((v,i)=>v!=null&&v>TMAX?'K'+(i+1)+' '+fmt(v,1)+' °C':null).filter(Boolean);if(hot.length)todo.push({ic:'alert',t:`${s.n}: Kühlschrank zu warm`,d:hot.join(', ')+' – heute gemessen',act:'ss',v:s.id})}
   if(openToday(s.id)&&h>=18&&!abDone(s.id,tk))todo.push({ic:'moon',t:`${s.n}: Abendabschluss offen`,d:h>=23?'Erinnerung ist rausgegangen':'Erinnerung geht um 23 Uhr raus',act:'asstand',v:s.id})});
+ {const off=((((DB.rech||{}).offen)||{}).list||[]).filter(r=>r&&!r.ign&&!r.del);off.forEach(r=>todo.push({ic:'note',t:'Rechnung zuordnen',d:(STORE_N[r.store]||'Rechnung')+' '+dkLabel(dk(new Date(r.ts)))+(r.net!=null?' · '+eur2(+r.net)+' netto':''),act:'rzu',v:r.id}))}
+ AS.forEach(s=>purchases(s.id).filter(p=>p.src==='liste'&&Date.now()-p.ts>48*36e5&&Date.now()-p.ts<14*864e5).slice(-1).forEach(p=>todo.push({ic:'note',t:s.n+': Rechnung fehlt',d:'Einkauf vom '+dkLabel(dk(new Date(p.ts)))+' – Metro kommt per Mail, sonst Foto machen',act:'ss',v:s.id})));
  {const miss=[...new Set(AS.flatMap(s=>hygPeople(s.id)))].filter(n=>!zertOf(n));if(miss.length)todo.push({ic:'shield',t:'Hygiene-Nachweise fehlen ('+miss.length+')',d:miss.slice(0,4).join(', ')+(miss.length>4?' …':''),act:'tab',v:'team'})}
  const warn=AS.map(s=>({s,o:overItems(s.id)})).filter(w=>w.o&&w.o.items.length);
  const yd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),yk=dk(yd);
@@ -1335,6 +1407,7 @@ function statOne(st,from){
  <div class="grp"><span>Tage</span><span>neueste zuerst</span></div>
  <div class="box kz"><table class="stbl"><tr><th>Tag</th><th>Umsatz</th>${r.split?'<th>Bar</th><th>Karte</th>':''}<th>Std.</th></tr>${r.days.slice().reverse().map(([k,d])=>{const hs=dayHours(st,k).reduce((a,h)=>a+(+h.h||0),0);return`<tr><td>${dkLabel(k)}</td><td><b>${eur(daySum(d))}</b></td>${r.split?`<td>${d.sum==null?eur(d.bar||0):'–'}</td><td>${d.sum==null?eur((+d.karte||0)+(+d.gut||0)):'–'}</td>`:''}<td>${hs?fmt(hs,1):'–'}</td></tr>`}).join('')}</table></div>
  ${u?`<div class="grp"><span>Verbrauch pro Dinnele</span><span>${when(u.from).slice(3,10)}–${when(u.to).slice(3,10)}</span></div><div class="box kz"><table class="stbl"><tr><th></th><th>Ist</th><th>Soll</th><th>Mehrkosten</th></tr>${u.items.map(x=>`<tr><td>${icon(x.id,26)} ${esc(x.n)}</td><td style="color:${x.over>.1?'var(--em)':'var(--ink)'}">${fmt(x.per,0)} g</td><td>${fmt(x.soll,0)} g</td><td>${x.cost>0?eur(x.cost):'–'}</td></tr>`).join('')}</table></div>`:''}
+ ${vBuys(st)}
  <div class="grp"><span>Kühlschränke</span><span>rot = über ${TMAX} °C</span></div>${tempTable(st)}
  <p class="meta">Karte enthält Gutscheine. Stunden ohne Mathis und Flo, inklusive selbst eingetragener Stunden.</p>`;
 }
@@ -1523,6 +1596,7 @@ function render(){
   h=top(s.n,sub,['vorbereiten','entsorgt','hyg'].includes(S.tab)?backBtn:'')+`<main>${v()}</main>`+nav([['heute','Heute',ui.home,unread||''],['zaehlen','Zählen',ui.count],['einkauf','Einkauf',ui.cart,badge||''],['abend','Abend',ui.moon]]);
  } else {
   if(S.detail)h=vApprove();
+  else if(S.rz)h=top('Rechnung zuordnen','',`<button class="ib" data-act="rzclose" aria-label="zurück">${ui.back}</button>`)+`<main>${vRz()}</main>`;
   else if(S.hyg)h=top('Hygiene-Nachweise',stName(S.hyg),`<button class="ib" data-act="hygclose" aria-label="zurück" style="font-size:17px;gap:2px;display:flex">${ui.back}<span style="font-size:17px">Team</span></button>`)+`<main>${vHyg(S.hyg)}</main>`;
   else h=top('Event Kitchen','Chef-Zugang')+`<main>${S.tab==='kz'?vKZ():S.tab==='stat'?vStat():S.tab==='events'?vEvents():S.tab==='team'?vTeam():vOverview()}</main>`+nav([['uebersicht','Übersicht',ui.grid],['stat','Statistik',ui.stat],['events','Events',ui.cal],['team','Team',ui.team],['kz','Kennzahlen',ui.chart]]);
  }
@@ -1609,6 +1683,13 @@ app.addEventListener('click',ev=>{
   case'ladd':S.ladd=!S.ladd;render();break;
   case'lpick':{const l=curList(),a=A[v],o=(a.buy[l.store]||a.buy.metro)[0];let y=l.lines.find(x=>x.a===v&&x.l===o.l);if(y)y.n++;else{y={a:v,l:o.l,s:o.s,n:1,orig:1,p:o.p,base:o.p,done:false};l.lines.push(y)}y.p=tierP(o,y.n);y.orig=y.n;l.raw=rawOfLines(l.lines);S.ladd=false;save();toast(a.n+' hinzugefügt');break}
   case'pday':S.pp.day=+v;render();break;
+  case'phz':{const n=+t.dataset.d,cur=Object.assign({},((DB.prepset||{})[S.st])||{});cur[v]=n;DB.prepset=Object.assign({},DB.prepset,{[S.st]:cur});save();render();break}
+  case'rzu':S.rz=v;render();window.scrollTo(0,0);break;
+  case'rzclose':S.rz=null;render();break;
+  case'rzset':{const off=(((DB.rech||{}).offen)||{}).list||[],r=off.find(x=>x.id===S.rz);if(!r){S.rz=null;render();break}
+   if(v){const rest=off.filter(x=>x!==r),tgt=((DB.rech||{})[v]||{}).list||[];DB.rech=Object.assign({},DB.rech,{offen:{list:rest},[v]:{list:tgt.concat(Object.assign({},r,{src:(r.src||'auto')+'+chef'}))}});toast('Zugeordnet: '+stName(v))}
+   else{DB.rech=Object.assign({},DB.rech,{offen:{list:off.map(x=>x===r?Object.assign({},x,{ign:1}):x)}});toast('Als „keine Ware“ markiert')}
+   save();S.rz=null;break}
   case'prev':{const P=S.pp,d=new Date();d.setDate(d.getDate()+P.day);const cur=P.rev[P.day]??DAYREV[S.st][d.getDay()];P.rev[P.day]=Math.max(0,cur+(+v));render();break}
   case'phv':{buzz();const P=S.pp;P.have[v]=Math.max(0,(P.have[v]||0)+(+t.dataset.d)*.5);render();break}
   case'wa':S.w={a:v,v:null,r:S.w.r,t:S.w.t};render();break;
@@ -1656,11 +1737,14 @@ app.addEventListener('input',ev=>{
  if(t.dataset.rev){const e=S.ed[S.detail];const v=parseInt(t.value.replace(/\D/g,''),10);if(v>0){e.rev=v;DB.rev[S.detail]=v;save()}return}
  if(t.dataset.enote){S.ed[S.detail].note=t.value;return}
  if(t.dataset.tmn){S.tmd.n=t.value;return}
+ if(t.dataset.prevk){const v=parseInt(t.value.replace(/\D/g,''),10);S.pp.rev[t.dataset.prevk]=isNaN(v)?0:v;return}
  if(t.dataset.ef){S.ev[t.dataset.ef]=t.value;return}
  if(t.dataset.mf&&t.dataset.mf!=='k'){S.mf[t.dataset.mf]=t.value;const el=document.getElementById('mfh');if(el)el.textContent=fmt(hoursOf(S.mf.b,S.mf.e,S.mf.pa),2)+' h';const w=document.getElementById('mfw');if(w)w.textContent=maWarn(S.mf);return}
 });
 app.addEventListener('change',ev=>{const t=ev.target;
  if(t.dataset.photo&&t.files&&t.files[0]){readPhoto(t.files[0]);return}
+ if(t.dataset.beleg&&t.files&&t.files[0]){const bst=t.dataset.beleg;readImg(t.files[0],1600,.72,url=>{const L=belegList(bst).concat({id:'b'+Date.now().toString(36),ts:Date.now(),img:url,by:S.role==='chef'&&!S.asChef?'chef':bst});DB.beleg=Object.assign({},DB.beleg,{[bst]:{list:L}});save();toast('Foto gespeichert – wird automatisch ausgewertet')});return}
+ if(t.dataset.prevk){render();return}
  if(t.dataset.zimg&&t.files&&t.files[0]){const n=t.dataset.zimg,k=zslug(n);readImg(t.files[0],1400,.7,url=>{DB.zert=Object.assign({},DB.zert,{[k]:Object.assign({},(DB.zert||{})[k]||{},{n,img:url,ts:Date.now()})});save();toast('Nachweis gespeichert')});return}
  if(t.dataset.zd!==undefined){const k=zslug(t.dataset.zd);if(DB.zert&&DB.zert[k]){DB.zert=Object.assign({},DB.zert,{[k]:Object.assign({},DB.zert[k],{d:t.value||null})});save();toast('Datum gespeichert')}return}
  if(t.dataset.mf==='k'){S.mf.k=t.value;render();return}

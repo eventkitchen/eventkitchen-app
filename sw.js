@@ -1,5 +1,5 @@
 /* Event Kitchen Service Worker: App offline verfügbar + Erinnerungen */
-const CACHE = 'ek-shell-v13';
+const CACHE = 'ek-shell-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
