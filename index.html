@@ -573,7 +573,7 @@ async function signIn(who,pin){
 function enter(who){
  if(who==='chef'){S.role='chef';S.tab='uebersicht'}
  else if(/^ma\d+$/.test(who)){S.role='ma';S.st=who;S.maName=(AUTH&&AUTH.nm)||'';S.mf=null;S.mym=null}
- else{S.role='stand';S.st=who;S.tab='heute';S.draft={};S.sent=false;S.miss=false;S.pp=null;S.ab=null;S.abSent=false}
+ else{S.role='stand';S.st=who;S.tab='heute';S.draft={};S.sent=false;S.miss=false;S.pp=null;S.ab=null;S.abSent=false;S.abDay=null}
  const q=new URLSearchParams(location.search).get('tab');if(['abend','einkauf','zaehlen'].includes(q)&&S.role==='stand')S.tab=q;
 }
 async function doLogin(who,pin){
@@ -703,7 +703,7 @@ function bindChef(){
   }
  });
 }
-const BUILD='20261204205010';
+const BUILD='20261206102345';
 let updAt=0;
 function hasDraft(){const a=document.activeElement;return !!((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||S.busy||S.pin||(S.draft&&Object.keys(S.draft).length)||(S.ab&&(abSum(S.ab)>0||Object.keys(S.ab.people||{}).length))||S.ledit||S.ev||(S.tm&&S.tm.isNew)||(S.mf&&S.mf.orig)||S.detail)}
 async function updCheck(force){if(!LIVE||(!force&&Date.now()-updAt<60000))return;updAt=Date.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||!j.v||j.v===BUILD)return;const g=lsGet('ek-upd');if(g&&g.v===j.v&&Date.now()-g.ts<5*60000)return;if(!hasDraft()){lsSet('ek-upd',{v:j.v,ts:Date.now()});location.reload();return}if(!S.newVer){S.newVer=1;render()}}catch(e){}}
@@ -813,6 +813,12 @@ function status(st){
 const todayK=()=>dk(new Date());
 const openToday=st=>inPeriod(st,todayK())&&(DAYREV[st]||[])[new Date().getDay()]>0;
 const abDone=(st,k)=>!!(DB.days[st]&&DB.days[st][k]);
+/* Abschluss nachtragen: nach Mitternacht (bis 6 Uhr) gilt noch der Vortag, wenn dessen Abschluss fehlt */
+const ydK=()=>addD(todayK(),-1);
+const kDate=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+function abMissing(st,n){const t=todayK(),L=[];for(let i=1;i<=(n||7);i++){const k=addD(t,-i);if(openOn(st,kDate(k))&&!abDone(st,k))L.push(k)}return L}
+function abDefault(st){const y=ydK();return new Date().getHours()<6&&openOn(st,kDate(y))&&!abDone(st,y)?y:todayK()}
+const abDay=()=>S.abDay&&Date.now()-(S.abDayAt||0)<6*36e5?S.abDay:abDefault(S.st);
 function lastDay(st){const ks=Object.keys(DB.days[st]||{}).sort();return ks.length?ks[ks.length-1]:null}
 
 /* ================= Märkte, Events, Team ================= */
@@ -1002,6 +1008,7 @@ function vHeute(){
  const order=h<15?['auf','zu']:['zu','auf'];
  return `<div class="wrap"><div class="hero"><h2>Heute</h2><p>${WDL[now.getDay()]}, ${now.getDate()}. ${MON[now.getMonth()]}${open?'':' · geschlossen'}</p></div>
  <div class="widgets">${w('Abschluss',ab?'Erledigt':open?'Offen':'–',ab?'ok':open&&late?'e':'')}${w('Tagesablauf',ckDone+' / '+ckAll,ckDone===ckAll?'ok':'')}${w('Ziel heute',goal?eur(goal):'–')}</div>
+ ${(()=>{const m=abMissing(st,2);return m.length?`<button class="banner red" data-act="abday" data-v="${m[0]}">${icon('moon',30)}<span style="flex:1"><b>Abschluss ${m[0]===ydK()?'von gestern':'vom '+esc(dkLabel(m[0]))} fehlt</b>Jetzt nachtragen${m.length>1?' (2 Tage offen)':''}</span>${chev}</button>`:''})()}
  ${open&&!ab&&late?`<button class="banner ${h>=22?'red':''}" data-act="tab" data-v="abend">${icon('moon',30)}<span style="flex:1"><b>Abendabschluss fehlt</b>Umsatz und Stunden bis 23 Uhr eintragen</span>${chev}</button>`:''}
  ${(()=>{const it=hintItems(st);if(!it.length)return'';return`<div class="alert" style="margin-top:14px">${icon('note',30)}<div><b>Kurzer Hinweis zum Verbrauch</b>${it.map(x=>`<span>${esc(hintLine(x))}</span>`).join('')}</div></div>`})()}
  ${pushRow()}
@@ -1146,28 +1153,34 @@ function vShop(){
 }
 
 /* ================= Stand: Abend ================= */
-function initAB(){const d=DB.days[S.st]&&DB.days[S.st][todayK()];const people={};(d&&d.hours||[]).forEach(h=>people[h.name]={b:h.b,e:h.e,pa:h.pa});return{bar:d&&d.bar!=null?String(d.bar):'',karte:d&&d.karte!=null?String(d.karte):'',gut:d&&d.gut!=null?String(d.gut):'',people,adding:false,newName:''}}
+function initAB(){const k=abDay(),d=DB.days[S.st]&&DB.days[S.st][k];const people={};(d&&d.hours||[]).forEach(h=>people[h.name]={b:h.b,e:h.e,pa:h.pa});return{k,bar:d&&d.bar!=null?String(d.bar):'',karte:d&&d.karte!=null?String(d.karte):'',gut:d&&d.gut!=null?String(d.gut):'',people,adding:false,newName:''}}
 const abOk=B=>{const ppl=Object.keys(B.people);return abSum(B)>0&&ppl.every(n=>B.people[n].b&&B.people[n].e)};
 function updAb(){const b=document.querySelector('[data-act=absend]');if(b){const ok=abOk(S.ab);b.setAttribute('aria-disabled',ok?'false':'true');b.textContent=ok?'Abschluss senden':abSum(S.ab)>0?'Zeiten vervollständigen':'Umsatz eintragen'}}
 const abSum=B=>(numd(B.bar)||0)+(numd(B.karte)||0)+(numd(B.gut)||0);
 function vAbend(){
- const st=S.st,tk=todayK(),done=abDone(st,tk);
- if(S.abSent||(done&&!S.ab)){const d=DB.days[st][tk];const hs=(d.hours||[]).reduce((s,h)=>s+h.h,0);const sd=daySum(d),goal=DAYREV[st][new Date().getDay()],prev=Object.entries(DB.days[st]).filter(([k])=>k!==tk).map(([,x])=>daySum(x)),rec=prev.length&&sd>Math.max(...prev);
+ const st=S.st,tk=abDay(),today=todayK(),isT=tk===today,wd=kDate(tk).getDay(),dtx=isT?'heute':tk===ydK()?'gestern':'am '+dkLabel(tk);
+ if(S.ab&&S.ab.k&&S.ab.k!==tk)S.ab=null;
+ const done=abDone(st,tk),miss=abMissing(st),opts=[...new Set([today,...(inPeriod(st,ydK())?[ydK()]:[]),...miss])].sort().reverse();
+ const pick=opts.length>1?`<div class="chips" style="margin:0 0 10px">${opts.map(k=>`<button class="chip ${k===tk?'on':''}" data-act="abday" data-v="${k}">${k===today?'Heute':k===ydK()?'Gestern':esc(dkLabel(k))}${k!==today&&miss.includes(k)?' · fehlt':''}</button>`).join('')}</div>`:'';
+ const head=`<div class="hero"><h2>Abendabschluss</h2><p>${WDL[wd]}, ${esc(dkLabel(tk).slice(3))}${isT?' · bis 23 Uhr eintragen':' · Nachtrag'}</p></div>${pick}`;
+ if(S.abSent||(done&&!S.ab)){const d=DB.days[st][tk];const hs=(d.hours||[]).reduce((s,h)=>s+h.h,0);const sd=daySum(d),goal=DAYREV[st][wd],prev=Object.entries(DB.days[st]).filter(([k])=>k!==tk).map(([,x])=>daySum(x)),rec=prev.length&&sd>Math.max(...prev);
   const win=rec?'Neuer Rekordtag für '+SN[st].n:goal&&sd>=goal?'Tagesziel geschafft · '+fmt((sd/goal-1)*100,0)+' % über Schnitt':'';
-  return `<div class="wrap done-big">${icon('check',64)}<h2>Abschluss gespeichert</h2>${win?`<div class="win">${ui.check} ${esc(win)}</div>`:''}<p>${eur(daySum(d))} Umsatz · ${fmt(hs,2)} Stunden.<br>Landet heute Nacht in der Umsatz- und Stundentabelle.</p><button class="btn ghost" data-act="abedit">Nochmal ändern</button></div>`}
+  const nx=miss.find(k=>k!==tk);
+  return `<div class="wrap">${pick}<div class="done-big" style="padding-top:${pick?'8px':''}">${icon('check',64)}<h2>Abschluss ${isT?'':dtx+' '}gespeichert</h2>${win?`<div class="win">${ui.check} ${esc(win)}</div>`:''}<p>${isT?'':WDL[wd]+', '+esc(dkLabel(tk).slice(3))+'<br>'}${eur(daySum(d))} Umsatz · ${fmt(hs,2)} Stunden.<br>Landet heute Nacht in der Umsatz- und Stundentabelle.</p><button class="btn ghost" data-act="abedit">Nochmal ändern</button>${nx?`<button class="btn" style="margin-top:10px" data-act="abday" data-v="${nx}">Abschluss ${nx===ydK()?'von gestern':'vom '+esc(dkLabel(nx))} nachtragen</button>`:''}</div></div>`}
  const B=S.ab||(S.ab=initAB());
  const sn=selfNames(),dl=delNames(),inh=new Set(teamList().filter(m=>m.art==='Inhaber').map(m=>m.n)),selfHere=teamList().filter(m=>m.login&&m.st===st).map(m=>m.n);
  const sum=abSum(B),names=[...new Set([...EMP,...(DB.emp||[]),...teamList().filter(m=>m.st===st).map(m=>m.n)])].filter(n=>!sn.has(n)&&!dl.has(n)&&!inh.has(n)),ppl=Object.keys(B.people);
  const totalH=ppl.reduce((s,n)=>{const p=B.people[n];return s+hoursOf(p.b,p.e,p.pa)},0);
  const ok=abOk(B);
- return `<div class="wrap"><div class="hero"><h2>Abendabschluss</h2><p>${WDL[new Date().getDay()]} · bis 23 Uhr eintragen</p></div>
- <div class="grp"><span>Umsatz heute</span></div>
+ return `<div class="wrap">${head}
+ ${isT?'':`<div class="alert" style="margin:0 0 6px">${icon('moon',30)}<div><b>Nachtrag für ${WDL[wd]}, ${esc(dkLabel(tk).slice(3))}</b><span>Umsatz und Stunden werden bei diesem Tag gespeichert, nicht bei heute.</span></div></div>`}
+ <div class="grp"><span>Umsatz ${dtx}</span></div>
  <div class="money">${[['bar','Bar','coins'],['karte','Karte','card'],['gut','Gutscheine','ticket']].map(([k,l,ic])=>`<label><span>${l}</span><input inputmode="decimal" data-money="${k}" value="${esc(B[k])}" placeholder="0"></label>`).join('')}</div>
  <div class="total"><span style="font-weight:800">Gesamt</span><b id="sumtot">${eur(sum)}</b></div>
  <p class="meta" id="sumd">≈ ${fmt(sum/priceOf(st),0)} Dinnele (${fmt(priceOf(st),0)} € pro Stück)</p>
- <div class="grp"><span>Wer war heute da?</span><span>${fmt(totalH,2)} h</span></div>
+ <div class="grp"><span>Wer war ${dtx} da?</span><span>${fmt(totalH,2)} h</span></div>
  <div class="chips" style="margin-top:0">${names.map(n=>`<button class="chip ${B.people[n]?'on':''}" data-act="pp" data-v="${esc(n)}">${esc(n)}</button>`).join('')}<button class="chip" data-act="ppadd">+ Andere</button></div>
- ${ppl.length?'':'<p class="meta">Keine Mitarbeiter ausgewählt – heute haben nur Mathis und Flo gearbeitet. Das ist in Ordnung, der Abschluss geht trotzdem.</p>'}
+ ${ppl.length?'':'<p class="meta">Keine Mitarbeiter ausgewählt – '+dtx+' haben nur Mathis und Flo gearbeitet. Das ist in Ordnung, der Abschluss geht trotzdem.</p>'}
  ${selfHere.length?`<p class="meta">${esc(selfHere.join(', '))} ${selfHere.length>1?'tragen':'trägt'} die Stunden selbst in der App ein.</p>`:''}
  ${B.adding?`<div class="fld" style="display:flex;gap:8px"><input data-newname="1" value="${esc(B.newName)}" placeholder="Vor- und Nachname" style="flex:1"><button class="chip em on" data-act="ppsave" style="height:48px">Hinzufügen</button></div>`:''}
  <div style="margin-top:12px">${ppl.map(n=>{const p=B.people[n],h=hoursOf(p.b,p.e,p.pa),g=mins(p.b,p.e)/60,pa=+p.pa||0;
@@ -1436,7 +1449,7 @@ function maForm(k,E){const ks=Object.keys(E||{}).sort(),last=ks.length?E[ks[ks.l
 function maWarn(F){const h=hoursOf(F.b,F.e,F.pa),pa=+F.pa||0;return h>10?'Mehr als 10 Stunden – bitte prüfen.':h>9&&pa<45?'Hinweis: Ab 9 Stunden sind 45 Minuten Pause vorgeschrieben.':h>6&&pa<30?'Hinweis: Ab 6 Stunden sind 30 Minuten Pause vorgeschrieben.':''}
 function vMa(){
  const id=S.st,z=DB.zeit[id]||(DB.zeit[id]={e:{}}),E=z.e||(z.e={});
- const F=S.mf||(S.mf=maForm(todayK(),E));
+ const F=S.mf||(S.mf=maForm(new Date().getHours()<6&&!E[ydK()]?ydK():todayK(),E));
  const pl=maPlaces(F.k);if(!pl.some(s=>s.id===F.st))F.st=pl.length===1?pl[0].id:'';
  const h=hoursOf(F.b,F.e,F.pa),ed=F.orig&&E[F.orig];
  const ym=S.mym||todayK().slice(0,7),yy=+ym.slice(0,4),mm=+ym.slice(5,7);
@@ -1707,8 +1720,9 @@ app.addEventListener('click',ev=>{
   case'ppsave':{const n=(S.ab.newName||'').trim();if(n){DB.emp=[...(DB.emp||[]),n];save();S.ab.people[n]={b:'10:00',e:'20:30',pa:30};S.ab.adding=false;S.ab.newName=''}render();break}
   case'ppa':S.ab.people[v].pa=+t.dataset.m;render();break;
   case'absend':{const B=S.ab,sum=abSum(B),ppl=Object.keys(B.people);if(!abOk(B)){toast(sum>0?'Bei jeder ausgewählten Person Beginn und Ende eintragen':'Bitte Umsatz eintragen');break}
-   DB.days[S.st]=DB.days[S.st]||{};DB.days[S.st][todayK()]={bar:numd(B.bar)||0,karte:numd(B.karte)||0,gut:numd(B.gut)||0,hours:ppl.map(n=>({name:n,...B.people[n],h:hoursOf(B.people[n].b,B.people[n].e,B.people[n].pa)})),ts:Date.now()};save();S.ab=null;S.abSent=true;render();window.scrollTo(0,0);confetti();break}
+   const abK=B.k||abDay();S.abDay=abK;S.abDayAt=Date.now();DB.days[S.st]=DB.days[S.st]||{};DB.days[S.st][abK]={bar:numd(B.bar)||0,karte:numd(B.karte)||0,gut:numd(B.gut)||0,hours:ppl.map(n=>({name:n,...B.people[n],h:hoursOf(B.people[n].b,B.people[n].e,B.people[n].pa)})),ts:Date.now()};save();S.ab=null;S.abSent=true;render();window.scrollTo(0,0);confetti();break}
   case'abedit':S.abSent=false;S.ab=initAB();render();break;
+  case'abday':S.abDay=v;S.abDayAt=Date.now();S.ab=null;S.abSent=false;S.tab='abend';render();window.scrollTo(0,0);break;
   case'ss':S.ss=v;S.tab='stat';render();window.scrollTo(0,0);break;
   case'sp':S.sp=v;render();break;
   case'kper':S.kper=+v;render();break;
